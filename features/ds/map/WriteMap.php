@@ -18,7 +18,7 @@ namespace features\ds\map {
         /**
          * Update a value using callback function. The returned value from the
          * callback become the new value. The signature of the callback
-         * is <code>$updater(mixed $value):mixed</code>
+         * is <code>$updater(mixed $oldValue):mixed</code>
          * @param string|int $key An item to update
          * @param \Closure $updater An updater callback
          * @return self

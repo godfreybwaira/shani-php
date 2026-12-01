@@ -10,8 +10,11 @@
 namespace apps\demo\v1\modules\auth\logic\controllers\get {
 
     use features\attributes\security\AuthenticationCheck;
+    use features\attributes\security\IPRateLimiter;
     use features\attributes\security\PermissionCheck;
+    use features\webhook\WebhookManager;
     use gui\WebUIBuilder;
+    use shani\http\enums\HttpStatus;
     use shani\launcher\App;
 
     #[AuthenticationCheck(exempted: true)]
@@ -26,6 +29,7 @@ namespace apps\demo\v1\modules\auth\logic\controllers\get {
             $this->app = $app;
         }
 
+        #[IPRateLimiter(maxRequests: 1000, retryAfter: 50)]
         public function login(): WebUIBuilder
         {
             $builder = new WebUIBuilder();
@@ -45,8 +49,8 @@ namespace apps\demo\v1\modules\auth\logic\controllers\get {
                 'tanxId' => 344,
                 'status' => 'PAID'
             ]);
-            $wh = new \features\webhook\WebhookManager($payment, maxRetries: 2, timeout: 10);
-            $wh->post(url: $url, callback: fn(\shani\http\enums\HttpStatus $status) => $status === \shani\http\enums\HttpStatus::OK);
+            $wh = new WebhookManager($payment, maxRetries: 2, timeout: 10);
+            $wh->post(url: $url, callback: fn(HttpStatus $status) => $status === HttpStatus::OK);
         }
     }
 
