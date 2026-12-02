@@ -37,7 +37,7 @@ namespace features\console\builders {
             return new self(new ProjectMetaData($projectName, $hostName));
         }
 
-        private function copyCGIfiles(\Closure $tracker): void
+        public function copyCGIfiles(\Closure $tracker): void
         {
             $mapper = $this->vhost->getConfigurations();
             $destination = $this->metadata->projectDirectory . $mapper->cgiDirectory;
