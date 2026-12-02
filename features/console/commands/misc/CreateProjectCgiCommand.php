@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Description of CreateProjectCgiCommand
+ * Create project cgi configuration files
  * @author goddy
  *
  * @since v1.0: Dec 2, 2026 at 2:56:05 PM
