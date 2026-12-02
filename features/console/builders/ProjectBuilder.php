@@ -83,16 +83,16 @@ namespace features\console\builders {
             ///////////////////////////////////////////
             $search1 = [
                 '{{app_dirpath}}', '{{asset_dir}}', '{{private_bucket}}',
-                '{{storage_dir}}', '{{public_bucket}}'
+                '{{storage_dir}}', '{{public_bucket}}', '{{domain_name}}'
             ];
             $replace1 = [
                 $appDirpath . '/' . $cgiDir, $assetDir, $mapper->privateBucket,
-                $storageDir, $mapper->publicBucket
+                $storageDir, $mapper->publicBucket, $this->metadata->hostName
             ];
             $nginxContent = str_replace($search1, $replace1, file_get_contents($nginxFile));
             file_put_contents($nginxFile, $nginxContent);
-            $search = ['{{shani_root}}', '{{domain_name}}'];
-            $replace = [basename(SHANI_SERVER_ROOT), $this->metadata->hostName];
+            $search = ['{{shani_root}}', '{{domain_name}}', '{{php_version}}'];
+            $replace = [basename(SHANI_SERVER_ROOT), $this->metadata->hostName, Framework::MIN_PHP_VERSION];
             $content = str_replace($search, $replace, file_get_contents($customFile));
             ///////////////////////////////////////////
             $outtext = file_put_contents($customFile, $content) !== false ? 'Success' : 'Failed';

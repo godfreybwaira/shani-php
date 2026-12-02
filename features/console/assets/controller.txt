@@ -2,6 +2,8 @@
 
 namespace {namespace} {
 
+    use features\attributes\security\AuthenticationCheck;
+    use features\attributes\security\PermissionCheck;
     use features\ds\map\ReadMap;
     use gui\WebUIBuilder;
     use shani\launcher\App;
@@ -16,6 +18,8 @@ namespace {namespace} {
             $this->app = $app;
         }
 
+        #[AuthenticationCheck(exempted: true)]
+        #[PermissionCheck(exempted: true)]
         public function {fn_name}(): WebUIBuilder
         {
             $data = new ReadMap([
