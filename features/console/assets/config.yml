@@ -1,15 +1,18 @@
 # Must extends shani\contracts\BasicConfiguration
-config: \{namespace}\{config_dir}\Settings
+config_class: \{namespace}\{config_dir}\Settings
 
 # Test file runner implements features\test\TestRunnerInterface
-test: \{namespace}\{test_dir}\TestRunner
+test_class: \{namespace}\{test_dir}\TestRunner
 
 # A php class file implements features\console\commands\CustomCommandsInterface
 custom_command: \{namespace}\{command_dir}\CustomCommands
 
+# Path to where application profile files resides.
+profile_path: {profile_path}
+
 # Active configuration profile. The framework does not provide any logic regarding
 # this variable. You should handle the logic manually
-profile: dev.yml
+active_profile: dev.yml
 
 # Tell whether the application is running or is in maintenance mode
 running: true

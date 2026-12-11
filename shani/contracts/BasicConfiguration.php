@@ -319,6 +319,23 @@ namespace shani\contracts {
         {
             return $content;
         }
+
+        /**
+         * Get application configurations from an active configuration profile.
+         * Throws RuntimeException if profile does not exists.
+         * @return array|null
+         * @throws \RuntimeException
+         */
+        public final function getActiveProfileConfigurations(): ?array
+        {
+            $profileName = $this->app->preference->vhost->getOne('active_profile');
+            $path = $this->app->preference->vhost->getOne('profile_path');
+            $profilePath = SHANI_SERVER_ROOT . DIRECTORY_SEPARATOR . $path . DIRECTORY_SEPARATOR . $profileName;
+            if (is_file($profilePath)) {
+                return yaml_parse_file($profilePath);
+            }
+            throw new \RuntimeException('Profile "' . $profileName . '" does not exists in "' . $profilePath . '". Please Create it.');
+        }
     }
 
 }

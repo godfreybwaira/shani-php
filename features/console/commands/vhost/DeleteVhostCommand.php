@@ -87,7 +87,7 @@ namespace features\console\commands\vhost {
                 $selector = new ResourceSelector();
                 $this->hostName = $selector->selectHost();
             } else {
-                $name = ConsoleIO::read('Write again the host name to delete', fn(string $s) => $s === $args[0]);
+                $name = ConsoleIO::read('Write again the host name to delete:', fn(string $s) => $s === $args[0]);
                 $this->hostName = HostName::create($name);
             }
 

@@ -17,13 +17,13 @@ buckets:
 
 version:
   # Header the client sends to request a specific project version number
-  request_header: "Accept-Version"
+  requesting_header: "Accept-Version"
 
   # Header we send back to tell the client which version was actually used
   # Set to null if you don't want to return any version header
-  response_header: "Content-Version"
+  responding_header: "Content-Version"
 
-  # Fallback version when request_header is missing
+  # Fallback version when requesting_header is missing
   default: {default_version}
 
   # Supported versions and their dedicated config files

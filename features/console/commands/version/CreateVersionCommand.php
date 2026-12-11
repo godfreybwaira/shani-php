@@ -18,6 +18,7 @@ namespace features\console\commands\version {
     use features\console\CommandRegistry;
     use features\console\helpers\ModuleName;
     use features\console\helpers\ResourceName;
+    use features\console\printer\ConsoleIO;
     use features\console\ResourceSelector;
 
     final class CreateVersionCommand extends CommandContract
@@ -86,7 +87,8 @@ namespace features\console\commands\version {
             if (empty($args)) {
                 $selector = new ResourceSelector();
                 $this->projectName = $selector->selectProject();
-                $this->versionNumber = $selector->selectProjectVersion();
+                $vn = ConsoleIO::read('Enter project version number:', fn(string $s) => true);
+                $this->versionNumber = ModuleName::create($vn)->directoryName;
             } else {
                 $values = explode(self::SEPARATOR, $args[0]);
                 if (count($values) < 2) {

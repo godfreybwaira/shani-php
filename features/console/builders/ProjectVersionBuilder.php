@@ -164,8 +164,15 @@ namespace features\console\builders {
         {
             if (!$this->configExists()) {
                 $template = CommandContract::ASSETS . DIRECTORY_SEPARATOR . self::CONFIG_FILE;
-                $search = ['{namespace}', '{config_dir}', '{test_dir}', '{command_dir}'];
-                $replace = [$this->namespace, self::CONFIG_DIR, self::TEST_DIR, self::COMMAND_DIR];
+                $search = [
+                    '{namespace}', '{config_dir}', '{test_dir}', '{command_dir}',
+                    '{profile_path}'
+                ];
+                $replace = [
+                    $this->namespace, self::CONFIG_DIR, self::TEST_DIR, self::COMMAND_DIR,
+                    str_replace('\\', DIRECTORY_SEPARATOR, $this->namespace) . DIRECTORY_SEPARATOR .
+                    self::CONFIG_DIR . DIRECTORY_SEPARATOR . 'profiles'
+                ];
                 $templateContent = str_replace($search, $replace, file_get_contents($template));
 
                 if (!is_dir($this->vhost->metadata->hostDirectory)) {
@@ -289,17 +296,17 @@ namespace features\console\builders {
                 throw new RuntimeException('Test could not start because Test runner file could not be not found.');
             }
             $config = yaml_parse_file($filePath);
-            if (empty($config['test'])) {
+            if (empty($config['test_class'])) {
                 throw new RuntimeException('Your project version does not support test.');
             }
-            $test = new $config['test']();
+            $test = new $config['test_class']();
             if ($test instanceof TestRunnerInterface) {
                 $test->beforeTest();
                 $result = $test->runTest();
                 $test->afterTest($result);
                 return $result->getResult();
             }
-            throw new RuntimeException($config['test'] . ' must implements ' . TestRunnerInterface::class);
+            throw new RuntimeException($config['test_class'] . ' must implements ' . TestRunnerInterface::class);
         }
 
         public function stop(\Closure $progressTracker): void

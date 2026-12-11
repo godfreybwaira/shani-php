@@ -45,8 +45,8 @@ namespace shani\utils {
             return new VirtualHostMapper(
                     $host['project_name'], $host['app_storage'],
                     $host['buckets']['private'], $host['buckets']['public'],
-                    $version['default'], $host['cgi_directory'], $version['request_header'],
-                    $version['response_header'], $version['supported']
+                    $version['default'], $host['cgi_directory'], $version['requesting_header'],
+                    $version['responding_header'], $version['supported']
             );
         }
 

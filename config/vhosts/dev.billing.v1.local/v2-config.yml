@@ -1,0 +1,18 @@
+# Must extends shani\contracts\BasicConfiguration
+config_class: \apps\billing\v2\config\Settings
+
+# Test file runner implements features\test\TestRunnerInterface
+test_class: \apps\billing\v2\tests\TestRunner
+
+# A php class file implements features\console\commands\CustomCommandsInterface
+custom_command: \apps\billing\v2\commands\CustomCommands
+
+# Path to where application profile files resides.
+profile_path: apps/billing/v2/config/profiles
+
+# Active configuration profile. The framework does not provide any logic regarding
+# this variable. You should handle the logic manually
+active_profile: dev.yml
+
+# Tell whether the application is running or is in maintenance mode
+running: true

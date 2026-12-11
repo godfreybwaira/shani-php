@@ -149,7 +149,7 @@ namespace shani\launcher {
             $this->writer = $writer;
             $this->framework = $framework;
             $this->request = $res->request;
-            $class = $preference->vhost->getOne('config');
+            $class = $preference->vhost->getOne('config_class');
             $this->config = new $class($this);
             $this->session = $this->getSession();
             $this->auth = new AuthenticationManager($this);

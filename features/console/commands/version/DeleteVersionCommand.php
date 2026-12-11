@@ -106,7 +106,7 @@ namespace features\console\commands\version {
                 }
                 $this->projectName = ResourceName::create($values[0])->shortName;
                 $this->versionNumber = ConsoleIO::read(
-                        'Write again the project version number to delete',
+                        'Write again the project version number to delete:',
                         fn(string $s) => $s === $values[1]
                 );
             }
