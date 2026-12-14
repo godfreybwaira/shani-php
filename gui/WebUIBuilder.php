@@ -26,14 +26,14 @@ namespace gui {
         private ?array $dictionary = null;
         private ?string $title;
         private string $viewPath;
-        private mixed $data;
+        private mixed $viewData;
         private ?PwaBuilder $pwaBuilder = null;
         private array $scripts, $styles;
         private array $metadata = [], $links = [];
 
         public function __construct(App $app, mixed $data = null)
         {
-            $this->data = $data;
+            $this->viewData = $data;
             $this->title = null;
             $this->viewPath = $app->request->route()->action;
             $this->attr = new WriteMap();
@@ -67,16 +67,16 @@ namespace gui {
          */
         public function getData(): mixed
         {
-            return $this->data;
+            return $this->viewData;
         }
 
         /**
          * Set/update data object.
          * @return self
          */
-        public function setData(mixed $value): self
+        public function data(mixed $value): self
         {
-            $this->data = $value;
+            $this->viewData = $value;
             return $this;
         }
 
