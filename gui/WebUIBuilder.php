@@ -26,7 +26,7 @@ namespace gui {
         private ?array $dictionary = null;
         private ?string $title;
         private string $viewPath;
-        private readonly mixed $data;
+        private mixed $data;
         private ?PwaBuilder $pwaBuilder = null;
         private array $scripts, $styles;
         private array $metadata = [], $links = [];
@@ -62,12 +62,22 @@ namespace gui {
         }
 
         /**
-         * Get immutable data object.
+         * Get data object.
          * @return mixed
          */
         public function getData(): mixed
         {
             return $this->data;
+        }
+
+        /**
+         * Set/update data object.
+         * @return self
+         */
+        public function setData(mixed $value): self
+        {
+            $this->data = $value;
+            return $this;
         }
 
         /**
