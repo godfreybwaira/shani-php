@@ -28,7 +28,7 @@ namespace apps\demo\v1\modules\oauth2\logic\controllers\get {
 
         public function authorize(): WebUIBuilder
         {
-            $builder = new WebUIBuilder();
+            $builder = new WebUIBuilder($this->app);
             $builder->description('Shani web framework')
                     ->title('Oauth 2.0 implementation')
             ->attr->addOne('url', $this->app->request->uri);
@@ -37,7 +37,7 @@ namespace apps\demo\v1\modules\oauth2\logic\controllers\get {
 
         public function device(): WebUIBuilder
         {
-            $builder = new WebUIBuilder();
+            $builder = new WebUIBuilder($this->app);
             $builder->description('Shani web framework')
                     ->title('Oauth 2.0 implementation')
             ->attr->addOne('url', $this->app->request->uri);
@@ -46,7 +46,7 @@ namespace apps\demo\v1\modules\oauth2\logic\controllers\get {
 
         public function login(): WebUIBuilder
         {
-            $builder = new WebUIBuilder();
+            $builder = new WebUIBuilder($this->app);
             $builder->description('Shani web framework')->title('Login');
             return $builder;
         }

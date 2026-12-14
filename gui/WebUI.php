@@ -57,10 +57,9 @@ namespace gui {
          */
         public function view(string $path = null, string $moduleName = null): string
         {
-            $route = $this->app->request->route();
-            $file = ($path ?? '/' . $route->action) . '.php';
+            $file = $path ?? '/' . $this->builder->getView();
             $appPath = $this->app->config->pathConfig();
-            return $this->app->module($moduleName) . $appPath->views . $file;
+            return $this->app->module($moduleName) . $appPath->views . $file . '.php';
         }
 
         /**

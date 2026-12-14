@@ -27,7 +27,7 @@ namespace {namespace} {
                 'title' => 'developer'
             ]);
 
-            $builder = new WebUIBuilder($data);
+            $builder = new WebUIBuilder($this->app, $data);
             $builder->title('{module_name}')
             ->description('Description of {module_name}')
             ->attr->addOne('name', $data->getOne('name'));

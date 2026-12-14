@@ -12,6 +12,7 @@ namespace gui {
     use features\ds\map\WriteMap;
     use features\pwa\PwaBuilder;
     use features\utils\URI;
+    use shani\launcher\App;
 
     final class WebUIBuilder
     {
@@ -23,17 +24,18 @@ namespace gui {
          */
         public readonly WriteMap $attr;
         private ?array $dictionary = null;
-        private ?string $viewPath, $title;
+        private ?string $title;
+        private string $viewPath;
         private readonly mixed $data;
         private ?PwaBuilder $pwaBuilder = null;
         private array $scripts, $styles;
         private array $metadata = [], $links = [];
 
-        public function __construct(mixed $data = null)
+        public function __construct(App $app, mixed $data = null)
         {
             $this->data = $data;
             $this->title = null;
-            $this->viewPath = null;
+            $this->viewPath = $app->request->route()->action;
             $this->attr = new WriteMap();
             $this->scripts = $this->styles = [];
             $this->link('icon', 'data:,');
@@ -89,7 +91,8 @@ namespace gui {
         }
 
         /**
-         * Override default web view
+         * Override default web view. Bu default the view file name is the same
+         * as the called function name, but this behavior can be overriden here.
          * @param string $path Relative path to the view file (without extension)
          * @return self
          */
@@ -100,10 +103,10 @@ namespace gui {
         }
 
         /**
-         * Get application web view (not default one)
-         * @return string|null
+         * Get application web view that is to be rendered to client application
+         * @return string
          */
-        public function getView(): ?string
+        public function getView(): string
         {
             return $this->viewPath;
         }

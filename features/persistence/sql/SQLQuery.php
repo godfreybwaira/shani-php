@@ -41,10 +41,10 @@ namespace features\persistence\sql {
         {
             return match ($driver) {
                 DBDriver::MYSQL,
-                DBDriver::POSTGRES,
                 DBDriver::SYBASE,
                 DBDriver::DBLIB,
                 DBDriver::MSSQL => $driver->value . ':host=' . $host . ':' . $port . ';dbname=' . $database,
+                DBDriver::POSTGRES => $driver->value . ':host=' . $host . ';port=' . $port . ';dbname=' . $database,
                 DBDriver::ORACLE => $driver->value . ':dbname=//' . $host . ':' . $port . '/' . $database,
                 DBDriver::SQLITE => $driver->value . ':' . $database,
                 DBDriver::SQL_SERVER => $driver->value . ':Server=' . $host . ',' . $port . ';Database=' . $database,

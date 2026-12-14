@@ -35,7 +35,7 @@ namespace apps\demo\v1\modules\components\logic\controllers\get {
 
         public function index(): WebUIBuilder
         {
-            $builder = new WebUIBuilder(['name' => 'shani', 'version' => '1.0']);
+            $builder = new WebUIBuilder($this->app, ['name' => 'shani', 'version' => '1.0']);
             $builder->description('Shani web framework')
                     ->title('Home Page II')
                     ->setPwaBuilder(new PwaBuilder($this->app->storage->uri('/pwa/0/manifest.json'), $this->app->storage->uri('/pwa/0/service-worker.js')))
@@ -45,7 +45,7 @@ namespace apps\demo\v1\modules\components\logic\controllers\get {
 
         public function all(): WebUIBuilder
         {
-            return new WebUIBuilder();
+            return new WebUIBuilder($this->app);
         }
 
         public function stream(): \Generator
@@ -76,39 +76,39 @@ namespace apps\demo\v1\modules\components\logic\controllers\get {
 
         public function inputs(): WebUIBuilder
         {
-            return new WebUIBuilder();
+            return new WebUIBuilder($this->app);
         }
 
         public function containers(): WebUIBuilder
         {
-            return new WebUIBuilder();
+            return new WebUIBuilder($this->app);
         }
 
         public function modals(): WebUIBuilder
         {
-            $builder = new WebUIBuilder();
+            $builder = new WebUIBuilder($this->app);
             $builder->attr->addIfAbsent('type', $this->app->request->query->getOne('type'));
             return $builder;
         }
 
         public function toaster(): WebUIBuilder
         {
-            return new WebUIBuilder();
+            return new WebUIBuilder($this->app);
         }
 
         public function timeline(): WebUIBuilder
         {
-            return new WebUIBuilder();
+            return new WebUIBuilder($this->app);
         }
 
         public function shani(): WebUIBuilder
         {
-            return new WebUIBuilder();
+            return new WebUIBuilder($this->app);
         }
 
         public function redirect(): WebUIBuilder
         {
-            return new WebUIBuilder();
+            return new WebUIBuilder($this->app);
         }
 
         public function generator(): Documentation
@@ -120,17 +120,17 @@ namespace apps\demo\v1\modules\components\logic\controllers\get {
 
         public function card(): WebUIBuilder
         {
-            return new WebUIBuilder();
+            return new WebUIBuilder($this->app);
         }
 
         public function bindings(): WebUIBuilder
         {
-            return new WebUIBuilder();
+            return new WebUIBuilder($this->app);
         }
 
         public function nodes(): WebUIBuilder
         {
-            return new WebUIBuilder();
+            return new WebUIBuilder($this->app);
         }
 
         public function client(): \Generator

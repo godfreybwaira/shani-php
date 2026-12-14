@@ -32,7 +32,7 @@ namespace apps\demo\v1\modules\auth\logic\controllers\get {
         #[IPRateLimiter(maxRequests: 1000, retryAfter: 50)]
         public function login(): WebUIBuilder
         {
-            $builder = new WebUIBuilder();
+            $builder = new WebUIBuilder($this->app);
             $builder->description('Shani web framework')->title('Login');
             return $builder;
         }

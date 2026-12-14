@@ -32,7 +32,7 @@ namespace apps\demo\v1\modules\auth\logic\controllers\post {
         {
             $result = $this->app->auth->login();
             if ($result === null) {
-                $builder = new WebUIBuilder();
+                $builder = new WebUIBuilder($this->app);
                 $builder->description('Shani web framework')->title('Login');
                 $builder->attr->addOne('error', 'Invalid credentials provided. Please retry.');
                 return $builder;
