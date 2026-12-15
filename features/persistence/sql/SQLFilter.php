@@ -1,10 +1,13 @@
 <?php
 
 /**
- * Description of SQLFilter
- * @author goddy
+ * SQL implementation of the QueryFilter interface.
  *
- * @since Jun 5, 2026 at 3:43:12 PM
+ * Provides a fluent interface for constructing parameterized SQL filter clauses
+ * (e.g., WHERE, HAVING) while tracking named PDO parameter bindings.
+ *
+ * @author goddy
+ * @since Jun 5, 2026 at 3:43:12 PM
  */
 
 namespace features\persistence\sql {
@@ -16,18 +19,58 @@ namespace features\persistence\sql {
     final class SQLFilter implements QueryFilter
     {
 
+        /**
+         * Map of column expressions or numeric indices to their SQL condition strings.
+         *
+         * @var array<int|string, string>
+         */
         private array $clauses = [];
+
+        /**
+         * Associative array of named parameter placeholders and their bound values.
+         *
+         * @var array<string, mixed>
+         */
         private array $bindings = [];
+
+        /**
+         * Single-character prefix derived from the filter type used to namespace parameter names.
+         *
+         * @var string
+         */
         private readonly string $prefix;
+
+        /**
+         * The SQL clause context (e.g., WHERE or HAVING).
+         *
+         * @var QueryFilterType
+         */
         private QueryFilterType $filter;
+
+        /**
+         * Auto-incrementing counter used to generate unique parameter placeholder names.
+         *
+         * @var int
+         */
         private int $counter = 0;
 
-        public function __construct()
+        /**
+         * Initializes a new SQLFilter instance.
+         *
+         * @param QueryFilterType|null $type The clause type (defaults to {@see QueryFilterType::WHERE}).
+         */
+        public function __construct(?QueryFilterType $type = null)
         {
-            $this->filter = QueryFilterType::WHERE;
+            $this->filter = $type ?? QueryFilterType::WHERE;
             $this->prefix = substr($this->filter->name, 0, 1);
         }
 
+        /**
+         * Extracts the underlying column name from a column string or QueryDatePart object.
+         *
+         * @param QueryDatePart|string $column The column name or date-part wrapper.
+         * @return string The resolved column name.
+         */
         private static function getAlias($column): string
         {
             return $column instanceof QueryDatePart ? $column->getColumnName() : $column;
@@ -155,12 +198,6 @@ namespace features\persistence\sql {
         public function getBindings(): array
         {
             return $this->bindings;
-        }
-
-        public function setFilterType(QueryFilterType $type): QueryFilter
-        {
-            $this->filter = $type;
-            return $this;
         }
     }
 

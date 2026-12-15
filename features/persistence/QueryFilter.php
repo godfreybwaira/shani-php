@@ -148,13 +148,6 @@ namespace features\persistence {
          * @return array
          */
         public function getBindings(): array;
-
-        /**
-         * Set a filter type
-         * @param QueryFilterType $type Filter type
-         * @return QueryFilterType
-         */
-        public function setFilterType(QueryFilterType $type): QueryFilter;
     }
 
 }
