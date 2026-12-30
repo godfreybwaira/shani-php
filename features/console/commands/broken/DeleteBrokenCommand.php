@@ -16,7 +16,7 @@
 namespace features\console\commands\broken {
 
     use features\console\builders\AliasBuilder;
-    use features\console\builders\VirtualHostBuilder;
+    use features\console\builders\MyVirtualHostBuilder;
     use features\console\CommandContract;
     use features\console\CommandRegistry;
     use features\console\helpers\Formatter;
@@ -82,7 +82,7 @@ namespace features\console\commands\broken {
          */
         private function deleteVhosts(): void
         {
-            $vhosts = VirtualHostBuilder::getAllBroken();
+            $vhosts = MyVirtualHostBuilder::getAllBroken();
             foreach ($vhosts as $vhost) {
                 $vhost->delete(fn($s) => $this->registry->addResult($s));
             }
@@ -101,7 +101,7 @@ namespace features\console\commands\broken {
             $aliases = AliasBuilder::getAllBroken();
             foreach ($aliases as $aliasPath) {
                 $result = unlink($aliasPath) ? 'Success' : 'failed';
-                $message = Formatter::formatSentence('Deleting alias "' . basename($aliasPath, '.alias') . '"', $result);
+                $message = Formatter::formatSentence('Deleting alias "' . basename($aliasPath, AliasBuilder::SUFFIX) . '"', $result);
                 $this->registry->addResult($message);
             }
         }

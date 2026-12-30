@@ -57,7 +57,7 @@ namespace features\console\commands\project {
          */
         public function execute(): void
         {
-            $project = ProjectBuilder::fromMetaData($this->projectName, $this->hostName);
+            $project = new ProjectBuilder($this->projectName, $this->hostName);
             $project->build(fn($s) => $this->registry->addResult($s));
         }
 

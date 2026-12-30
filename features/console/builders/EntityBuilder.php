@@ -12,63 +12,103 @@ namespace features\console\builders {
     use features\console\CommandContract;
     use features\console\helpers\Formatter;
     use features\console\helpers\ResourceName;
-    use features\console\printer\ConsoleIO;
     use features\storage\LocalStorage;
+    use features\utils\Directory;
 
     final class EntityBuilder implements LightBuilderInterface
     {
 
-        private readonly string $rootPath;
-        public readonly string $entityName;
-        public readonly string $namespace;
-        public readonly ModuleBuilder $module;
+        public const SUFFIX = 'Entity';
+        public const ENTITY_DIR = '/data/entities';
+        public const VALUES_DIR = '/data/values';
 
-        public function __construct(ModuleBuilder $module, string $entityName = null)
+        private readonly string $location;
+        private readonly string $directory;
+        private readonly string $entityName;
+        private readonly string $namespace;
+        private readonly ProjectModuleBuilder $module;
+        private readonly DtoBuilder $dto;
+
+        public function __construct(ProjectModuleBuilder $module, string $entityName)
         {
             $this->module = $module;
-            $this->entityName = ResourceName::create($entityName ?? $module->moduleName->className, 'Entity')->longName;
-            $this->namespace = str_replace('/', '\\', $module->namespace . $module->config->entities);
-            $this->rootPath = $module->rootPath . $module->config->entities . '/' . $this->entityName . '.php';
+            $resource = ResourceName::create($entityName, self::SUFFIX);
+            $this->entityName = $resource->longName;
+            $this->namespace = str_replace('/', '\\', $module->getNamespace() . self::ENTITY_DIR);
+            $this->directory = $module->getEntityDirectory();
+            $this->location = $this->directory . DIRECTORY_SEPARATOR . $this->entityName . '.php';
+            $this->dto = new DtoBuilder($module, $resource->shortName);
         }
 
         #[\Override]
-        public function build(\Closure $progressTracker): self
+        public function build(\Closure $progressTracker): void
         {
-            if (!$this->module->resourceExists()) {
-                throw new \RuntimeException('Could not create Entity "' . $this->entityName . '", module "' . $this->module->moduleName . '" does not exists.');
+            if (!$this->module->exists()) {
+                throw new \RuntimeException('Could not create Entity "' . $this->entityName . '", module "' . $this->module->getName() . '" does not exists.');
             }
-            $dto = new DtoBuilder($this);
-            $dto->build($progressTracker);
-            ///////////////////////////////////////////
-            if (!$this->resourceExists()) {
-                $search = ['{namespace}', '{class_name}'];
-                $replace = [$this->namespace, $this->entityName];
-                $folder = dirname($this->rootPath);
-                if (!is_dir($folder)) {
-                    mkdir($folder, LocalStorage::FILE_MODE, true);
-                }
-                $content = str_replace($search, $replace, file_get_contents(CommandContract::ASSETS . '/entity.txt'));
-                if (!is_dir($this->module->rootPath . $this->module->config->values)) {
-                    mkdir($this->module->rootPath . $this->module->config->values, LocalStorage::FILE_MODE, true);
-                }
-                $intext = 'Creating entity: ' . $this->entityName;
-                $outtext = file_put_contents($this->rootPath, $content) !== false ? 'Success' : 'Failed';
-                $progressTracker(Formatter::formatSentence($intext, $outtext));
+            if ($this->exists()) {
+                throw new \RuntimeException('Entity "' . $this->entityName . '" already exists.');
             }
-            return $this;
+            if (!is_dir($this->directory)) {
+                mkdir($this->directory, LocalStorage::FILE_MODE, true);
+            }
+            $search = ['{namespace}', '{class_name}'];
+            $replace = [$this->namespace, $this->entityName];
+            $content = str_replace($search, $replace, file_get_contents(CommandContract::ASSETS . '/entity.txt'));
+            $valuePath = $this->module->getValuesDirectory();
+            if (!is_dir($valuePath)) {
+                mkdir($valuePath, LocalStorage::FILE_MODE, true);
+            }
+            $intext = 'Creating entity: ' . $this->entityName;
+            $outtext = file_put_contents($this->location, $content) !== false ? 'Success' : 'Failed';
+            $progressTracker(Formatter::formatSentence($intext, $outtext));
+            $this->dto->build($progressTracker);
         }
 
-        #[\Override]
-        public function resourceExists(): bool
+        public function delete(\Closure $progressTracker): bool
         {
-            return is_file($this->rootPath);
+            if (!$this->exists()) {
+                throw new \RuntimeException('Service class "' . $this->serviceName . '" does not exists.');
+            }
+            $result = Directory::delete($this->location);
+            $outtext = $result ? 'Success' : 'Failed';
+            $progressTracker(Formatter::formatSentence('Deleting service class: ' . $this->serviceName, $outtext));
+            return $result;
         }
 
-        public function locate(): void
+        public function exists(): bool
         {
-            if ($this->resourceExists()) {
-                ConsoleIO::output($this->rootPath);
-            }
+            return is_file($this->location);
+        }
+
+        public function getLocation(): string
+        {
+            return $this->location;
+        }
+
+        public function getName(): string
+        {
+            return $this->entityName;
+        }
+
+        public function getDirectory(): string
+        {
+            return $this->directory;
+        }
+
+        public function getNamespace(): string
+        {
+            return $this->namespace;
+        }
+
+        public function getModule(): ProjectModuleBuilder
+        {
+            return $this->module;
+        }
+
+        public function getProject(): ProjectBuilder
+        {
+            return $this->module->getProject();
         }
     }
 

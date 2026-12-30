@@ -48,64 +48,6 @@ namespace shani\config {
         public readonly string $homePath;
 
         /**
-         * The directory inside application module where module controllers reside.
-         * This is where GET, POST, PUT, DELETE, or other HTTP method directories
-         * must be created (in lowercase).
-         *
-         * @var string
-         */
-        public readonly string $controllers;
-
-        /**
-         * The directory inside application module where module services reside.
-         *
-         * @var string
-         */
-        public readonly string $services;
-
-        /**
-         * The directory inside application module where DTO reside.
-         *
-         * @var string
-         */
-        public readonly string $dto;
-
-        /**
-         * The directory inside application module where Entities (models) reside.
-         *
-         * @var string
-         */
-        public readonly string $entities;
-
-        /**
-         * The directory inside application module where ENUMS reside.
-         *
-         * @var string
-         */
-        public readonly string $values;
-
-        /**
-         * Application modules directory.
-         *
-         * @var string
-         */
-        public readonly string $modules;
-
-        /**
-         * User-defined view directory.
-         *
-         * @var string
-         */
-        public readonly string $views;
-
-        /**
-         * User language directory. Each module contains its own language files here.
-         *
-         * @var string
-         */
-        public readonly string $languages;
-
-        /**
          * Application storage directory for static files.
          * Must be accessible and writable by the web server.
          *
@@ -151,32 +93,12 @@ namespace shani\config {
          * @param string $languages
          *     Directory for language files. Defaults to '/presentation/lang'.
          */
-        public function __construct(
-                VirtualHostMapper $mapper,
-                string $versionNumber,
-                string $homePath,
-                string $controllers = '/logic/controllers',
-                string $services = '/logic/services',
-                string $dto = '/data/dto',
-                string $entities = '/data/entities',
-                string $values = '/data/values',
-                string $modules = '/modules',
-                string $views = '/presentation/views',
-                string $languages = '/presentation/lang',
-        )
+        public function __construct(VirtualHostMapper $mapper, string $versionNumber, string $homePath)
         {
             $projectRoot = Framework::DIR_APPS . DIRECTORY_SEPARATOR . $mapper->projectName;
             $this->root = $projectRoot . DIRECTORY_SEPARATOR . $versionNumber;
             $this->homePath = $homePath;
-            $this->controllers = $controllers;
-            $this->services = $services;
-            $this->modules = $modules;
-            $this->views = $views;
-            $this->languages = $languages;
             $this->storage = $projectRoot . $mapper->appStorage;
-            $this->dto = $dto;
-            $this->entities = $entities;
-            $this->values = $values;
         }
     }
 

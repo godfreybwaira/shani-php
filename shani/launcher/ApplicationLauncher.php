@@ -10,6 +10,8 @@
 namespace shani\launcher {
 
     use features\cache\CacheFactory;
+    use features\console\builders\AliasBuilder;
+    use features\console\builders\VirtualHostBuilder;
     use features\ds\map\ReadMap;
     use features\utils\Concurrency;
     use features\utils\Duration;
@@ -67,12 +69,12 @@ namespace shani\launcher {
         private static function getHostConfigurations(string $hostName): array
         {
 
-            $yaml = Framework::DIR_HOSTS . DIRECTORY_SEPARATOR . $hostName . '.yml';
+            $yaml = Framework::DIR_HOSTS . DIRECTORY_SEPARATOR . $hostName . VirtualHostBuilder::SUFFIX;
             if (is_file($yaml)) {
                 $config = CacheFactory::container()->fetch($hostName . filemtime($yaml), Duration::ofMonths(3), fn() => yaml_parse_file($yaml));
                 return ['host' => $hostName, 'data' => $config];
             }
-            $alias = Framework::DIR_HOSTS . DIRECTORY_SEPARATOR . $hostName . '.alias';
+            $alias = Framework::DIR_HOSTS . DIRECTORY_SEPARATOR . $hostName . AliasBuilder::SUFFIX;
             if (is_file($alias)) {
                 $host = file_get_contents($alias);
                 return static::getHostConfigurations(trim($host));

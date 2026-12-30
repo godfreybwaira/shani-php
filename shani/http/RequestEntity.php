@@ -88,7 +88,7 @@ namespace shani\http {
          * @param ReadMap $body Request body
          * @param ReadMap $cookies Request cookies
          * @param array[File] $files Uploaded files
-         * @param string $method HTTP method
+         * @param string $method HTTP request method
          * @param string $ip Client IP address
          * @param int $time Request timestamp
          * @param ReadMap $queries Query parameters
@@ -103,9 +103,9 @@ namespace shani\http {
         {
             parent::__construct($headers, $cookies, $protocol);
             $this->localhost = $ip === '127.0.0.1';
-            $this->changeRoute(RequestRoute::fromPath($uri->path()));
-            $this->query = $queries;
             $this->method = $method;
+            $this->changeRoute(RequestRoute::fromPath($this->method, $uri->path()));
+            $this->query = $queries;
             $this->raw = $rawBody;
             $this->files = $files;
             $this->body = $body;
@@ -175,11 +175,11 @@ namespace shani\http {
         }
 
         /**
-         * Get user request language codes. These values will be used for selection
-         * of application language if they are supported.
+         * Get accepted user request language codes. These values will be used
+         * to select application language if they are supported.
          * @return array Users accepted languages
          */
-        public function languages(): array
+        public function acceptedLanguages(): array
         {
             $acceptedLanguages = $this->headers->getOne(HttpHeader::ACCEPT_LANGUAGE);
             if ($acceptedLanguages !== null) {

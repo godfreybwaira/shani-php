@@ -1,6 +1,6 @@
 <?php
 
-namespace {namespace}\{middleware_dir} {
+namespace {namespace} {
 
     use shani\launcher\App;
     use features\middleware\MiddlewareHandlerInterface;

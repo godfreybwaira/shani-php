@@ -13,7 +13,7 @@
 
 namespace features\console\commands\project {
 
-    use features\console\builders\ProjectBuilder;
+    use features\console\builders\MyProjectBuilder;
     use features\console\CommandContract;
     use features\console\CommandRegistry;
     use features\console\helpers\ResourceName;
@@ -55,7 +55,7 @@ namespace features\console\commands\project {
          */
         public function execute(): void
         {
-            $project = ProjectBuilder::fromName($this->projectName);
+            $project = MyProjectBuilder::fromName($this->projectName);
             $project->locate();
         }
 

@@ -9,7 +9,7 @@
 
 namespace features\console\commands\misc {
 
-    use features\console\builders\ProjectBuilder;
+    use features\console\builders\MyProjectBuilder;
     use features\console\CommandContract;
     use features\console\CommandRegistry;
     use features\console\helpers\ResourceName;
@@ -35,7 +35,7 @@ namespace features\console\commands\misc {
         #[\Override]
         public function execute(): void
         {
-            $builder = ProjectBuilder::fromName($this->projectName);
+            $builder = MyProjectBuilder::fromName($this->projectName);
             $builder->copyCGIfiles(fn($s) => $this->registry->addResult($s));
         }
 

@@ -25,7 +25,7 @@ namespace features\documentation\scanners {
 
         /**
          * Scan endpoints in a user application class
-         * @param string $reqMethod Request method
+         * @param string $reqMethod HTTP Request method
          * @param string $moduleName Name of a module
          * @param \ReflectionMethod $method Method or a function to document
          */
@@ -34,7 +34,7 @@ namespace features\documentation\scanners {
             $comment = $method->getDocComment();
             $this->action = $method->getShortName();
             $this->details = !empty($comment) ? Generator::cleanComment($comment) : self::endpint2sentence($reqMethod, $moduleName, $this->action);
-            $this->digestedPermission = self::digest($reqMethod, RequestRoute::fromValues($moduleName, $this->action));
+            $this->digestedPermission = self::digest($reqMethod, RequestRoute::fromValues($reqMethod, $moduleName, $this->action));
             $suffix = $this->action === Framework::HOME_FUNCTION ? null : '/{param}/' . ShaniUtils::camelCase2kebab($this->action);
             $this->target = strtolower('/' . $moduleName . $suffix);
         }

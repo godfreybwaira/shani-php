@@ -10,129 +10,88 @@
 namespace features\console\builders {
 
     use features\console\helpers\Formatter;
-    use features\console\printer\ConsoleIO;
+    use features\console\helpers\ResourceName;
     use shani\launcher\Framework;
 
     final class AliasBuilder implements LightBuilderInterface
     {
 
-        private readonly string $aliasPath;
-        public readonly string $aliasName;
-        public readonly VirtualHostBuilder $vhost;
+        public const SUFFIX = '.alias';
+
+        private readonly string $location;
+        private readonly string $aliasName;
+        private readonly VirtualHostBuilder $vhost;
+        private readonly ResourceName $resource;
 
         public function __construct(VirtualHostBuilder $vhost, string $aliasName)
         {
             $this->vhost = $vhost;
-            $this->aliasName = $aliasName;
-            $this->aliasPath = self::getPath($aliasName);
+            $this->resource = ResourceName::create($aliasName, self::SUFFIX);
+            $this->aliasName = $this->resource->longName;
+            $this->location = Framework::DIR_HOSTS . DIRECTORY_SEPARATOR . $this->aliasName;
         }
 
-        public function locate(): void
+        public static function existsByName($aliasName): bool
         {
-            if ($this->resourceExists()) {
-                ConsoleIO::output($this->aliasPath);
-            }
+            return is_file(Framework::DIR_HOSTS . DIRECTORY_SEPARATOR . $aliasName . self::SUFFIX);
         }
 
-        public function delete(\Closure $progressTracker): void
+        public function exists(): bool
         {
-            $intext = 'Deleting alias "' . $this->aliasName . '"';
-            $outtext = $this->resourceExists() && unlink($this->aliasPath) ? 'Success' : 'Failed';
-            $progressTracker(Formatter::formatSentence($intext, $outtext));
+            return is_file($this->location);
         }
 
-        public function rename(string $newName, \Closure $progressTracker): void
+        public function getLocation(): string
         {
-            if (!$this->resourceExists()) {
-                throw new \InvalidArgumentException('Alias "' . $this->aliasName . '" does not exists.');
-            }
-            $newAlias = new AliasBuilder($this->vhost, $newName);
-            if ($newAlias->resourceExists()) {
-                throw new \InvalidArgumentException('Alias name "' . $newName . '" already exists.');
-            }
-            $intext = 'Renaming alias from "' . $this->aliasName . '" to "' . $newAlias->aliasName . '"';
-            $outtext = rename($this->aliasPath, $newAlias->aliasPath) ? 'Success' : 'Failed';
-            $progressTracker(Formatter::formatSentence($intext, $outtext));
+            return $this->location;
         }
 
-        public static function fromAliasName(string $aliasName): AliasBuilder
+        public function getName(): string
         {
-            $filepath = self::getPath($aliasName);
-            if (is_file($filepath)) {
-                $vhost = VirtualHostBuilder::fromHostName(file_get_contents($filepath));
-                return new AliasBuilder($vhost, $aliasName);
-            }
-            throw new \InvalidArgumentException('Host alias "' . $aliasName . '" does not exists');
-        }
-
-        #[\Override]
-        public function build(\Closure $progressTracker): self
-        {
-            if (!$this->vhost->resourceExists()) {
-                $errorMsg = 'Could not create alias "' . $this->aliasName . '", host "';
-                $errorMsg .= $this->vhost->metadata->hostName . '" does not exists.';
-                throw new \RuntimeException($errorMsg);
-            }
-            if ($this->resourceExists()) {
-                throw new \InvalidArgumentException('Alias "' . $this->aliasName . '" already exists.');
-            }
-            if (VirtualHostBuilder::existsByName($this->aliasName)) {
-                throw new \InvalidArgumentException('Host with name "' . $this->aliasName . '" already exists.');
-            }
-            $intext = 'Creating alias "' . $this->aliasName . '"';
-            $outtext = file_put_contents($this->aliasPath, $this->vhost->metadata->hostName) !== false ? 'Success' : 'Failed';
-            $progressTracker(Formatter::formatSentence($intext, $outtext));
-            return $this;
-        }
-
-        #[\Override]
-        public function resourceExists(): bool
-        {
-            return self::existsByName($this->aliasName);
+            return $this->aliasName;
         }
 
         public function isBroken(): bool
         {
-            return !$this->vhost->metadata->hostExists();
+            return !$this->vhost->exists();
         }
 
-        public static function existsByName(string $aliasName): bool
+        public function build(\Closure $progressTracker): void
         {
-            return is_file(self::getPath($aliasName));
+            if (!$this->vhost->exists()) {
+                $errorMsg = 'Could not create alias "' . $this->aliasName . '", host "';
+                $errorMsg .= $this->vhost->getName() . '" does not exists.';
+                throw new \RuntimeException($errorMsg);
+            }
+            if ($this->exists() || VirtualHostBuilder::nameExists($this->resource->shortName)) {
+                throw new \InvalidArgumentException('Name "' . $this->resource->shortName . '" already exists.');
+            }
+            $intext = 'Creating alias "' . $this->aliasName . '"';
+            $outtext = file_put_contents($this->location, $this->vhost->getName()) !== false ? 'Success' : 'Failed';
+            $progressTracker(Formatter::formatSentence($intext, $outtext));
         }
 
-        private static function getPath(string $aliasName): string
+        public function delete(\Closure $progressTracker): bool
         {
-            return Framework::DIR_HOSTS . DIRECTORY_SEPARATOR . $aliasName . '.alias';
+            if ($this->exists()) {
+                throw new \RuntimeException('Alias "' . $this->aliasName . '" does not exists.');
+            }
+            $intext = 'Deleting alias "' . $this->aliasName . '"';
+            $outtext = unlink($this->location) ? 'Success' : 'Failed';
+            $progressTracker(Formatter::formatSentence($intext, $outtext));
+        }
+
+        public function getProject(): ProjectBuilder
+        {
+            return $this->vhost->getProject();
         }
 
         public static function getAll(): \Generator
         {
-            $aliases = glob(Framework::DIR_HOSTS . '/*.alias');
-            foreach ($aliases as $aliasPath) {
-                $vhost = VirtualHostBuilder::fromHostName(file_get_contents($aliasPath));
-                yield new AliasBuilder($vhost, basename($aliasPath, '.alias'));
-            }
-        }
-
-        public static function getAllBroken(): \Generator
-        {
-            $aliases = glob(Framework::DIR_HOSTS . '/*.alias');
-            foreach ($aliases as $aliasPath) {
-                $hostName = file_get_contents($aliasPath);
-                if (!VirtualHostBuilder::existsByName($hostName)) {
-                    yield $aliasPath;
-                }
-            }
-        }
-
-        public static function getAllByHostName(string $hostName): \Generator
-        {
-            $aliases = glob(Framework::DIR_HOSTS . '/*.alias');
-            $vhost = VirtualHostBuilder::fromHostName($hostName);
-            foreach ($aliases as $aliasName) {
-                if (file_get_contents($aliasName) === $hostName) {
-                    yield new AliasBuilder($vhost, basename($aliasName, '.alias'));
+            $files = glob(Framework::DIR_HOSTS . '/*' . AliasBuilder::SUFFIX);
+            foreach ($files as $file) {
+                if (file_get_contents($file) === $this->hostName) {
+                    yield new AliasBuilder($this, basename($file, AliasBuilder::SUFFIX));
                 }
             }
         }

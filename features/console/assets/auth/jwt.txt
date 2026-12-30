@@ -1,7 +1,6 @@
 <?php
 
-
-namespace {namespace}\{auth_dir} {
+namespace {namespace} {
 
     use features\authentication\AuthenticationResult;
     use features\authentication\AuthenticationStrategy;

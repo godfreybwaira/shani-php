@@ -46,22 +46,23 @@ namespace shani\http {
         public readonly ?string $extension;
         public readonly string $path;
 
-        private function __construct(string $module, ?string $action, array $params = [], ?string $extension = null)
+        private function __construct(string $method, string $module, ?string $action, array $params = [], ?string $extension = null)
         {
             $this->params = $params;
             $this->extension = $extension;
             $this->module = str_replace('-', '_', $module);
             $this->action = ShaniUtils::kebab2camelCase($action ?? Framework::HOME_FUNCTION);
-            $this->controller = ShaniUtils::kebab2PascalCase($module . '-' . Framework::SUFFIX_CONTROLLER);
+            $this->controller = ShaniUtils::kebab2PascalCase(($method !== 'head' ? $method : 'get') . '-' . $module);
             $this->path = $this->module . ($action !== null ? '.' . $action : null);
         }
 
         /**
          * Create a new Request Rout object from path while the query string is ignored.
          * Normally the path can be request URI or any other similar structure.
+         * @param string $method HTTP request method
          * @param string $path Request URI path e.g /users/1/profile/2
          */
-        public static function fromPath(string $path): self
+        public static function fromPath(string $method, string $path): self
         {
             $cleanPath = strtolower(trim($path, '/'));
             $idx = strpos($cleanPath, '?');
@@ -72,12 +73,18 @@ namespace shani\http {
             $params = explode('/', $parts[0]);
             $action = $params[2] ?? null;
             $extension = $parts[1] ?? null;
-            return new self($params[0], $action, $params, $extension);
+            return new RequestRoute($method, $params[0], $action, $params, $extension);
         }
 
-        public static function fromValues(string $moduleName, string $functionName): RequestRoute
+        /**
+         * Create a new Request Rout object from given parameters.
+         * @param string $method HTTP request method
+         * @param string $moduleName Module name
+         * @param string $functionName Function name
+         */
+        public static function fromValues(string $method, string $moduleName, string $functionName): RequestRoute
         {
-            return new RequestRoute($moduleName, $functionName);
+            return new RequestRoute($method, $moduleName, $functionName);
         }
     }
 

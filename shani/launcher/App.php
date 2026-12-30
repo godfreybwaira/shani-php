@@ -13,6 +13,9 @@ namespace shani\launcher {
     use features\assets\StaticAssetRequest;
     use features\assets\StaticAssetServers;
     use features\authentication\AuthenticationManager;
+    use features\console\builders\ControllerBuilder;
+    use features\console\builders\ModuleStaticAssetsBuilder;
+    use features\console\builders\ProjectModuleBuilder;
     use features\ds\map\ReadMap;
     use features\ds\map\WriteMap;
     use features\exceptions\client\AuthenticationException;
@@ -259,7 +262,7 @@ namespace shani\launcher {
         public function dictionary(array $data = null, string $name = null): ReadMap
         {
             $route = $this->request->route();
-            $file = $this->module() . $this->path->languages . '/';
+            $file = $this->module() . ModuleStaticAssetsBuilder::LANG_DIR . '/';
             $file .= ($name ?? $route->action) . '/' . $this->language() . '.php';
             return self::getFile($file, new ReadMap($data));
         }
@@ -276,15 +279,14 @@ namespace shani\launcher {
          */
         public function module(?string $name = null): string
         {
-            return $this->path->root . $this->path->modules . ($name ?? '/' . $this->request->route()->module);
+            return $this->path->root . ProjectModuleBuilder::DIR . ($name ?? '/' . $this->request->route()->module);
         }
 
         private function getClassPath(): string
         {
             $class = substr($this->path->root, strrpos(Framework::DIR_APPS, '/'));
-            $class .= $this->path->modules . '/' . $this->request->route()->module;
-            $class .= $this->path->controllers . '/' . ($this->request->method !== 'head' ? $this->request->method : 'get');
-            return $class . '/' . $this->request->route()->controller;
+            $class .= ProjectModuleBuilder::DIR . '/' . $this->request->route()->module;
+            return $class . ControllerBuilder::DIR . '/' . $this->request->route()->controller;
         }
 
         /**
@@ -326,7 +328,7 @@ namespace shani\launcher {
         public function language(): string
         {
             if (!$this->lang) {
-                $reqLangs = $this->request->languages();
+                $reqLangs = $this->request->acceptedLanguages();
                 foreach ($reqLangs as $lang) {
                     if (in_array($lang, $this->preset->supportedLanguages)) {
                         $this->lang = $lang;

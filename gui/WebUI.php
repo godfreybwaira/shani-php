@@ -9,6 +9,7 @@
 
 namespace gui {
 
+    use features\console\builders\ModuleStaticAssetsBuilder;
     use features\ds\map\ReadMap;
     use features\ds\map\WriteMap;
     use shani\launcher\App;
@@ -58,8 +59,7 @@ namespace gui {
         public function view(string $path = null, string $moduleName = null): string
         {
             $file = $path ?? '/' . $this->builder->getView();
-            $appPath = $this->app->config->pathConfig();
-            return $this->app->module($moduleName) . $appPath->views . $file . '.php';
+            return $this->app->module($moduleName) . ModuleStaticAssetsBuilder::VIEW_DIR . $file . '.php';
         }
 
         /**

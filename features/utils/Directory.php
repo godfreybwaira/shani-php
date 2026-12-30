@@ -60,7 +60,7 @@ namespace features\utils {
         public static function delete(string $directory): bool
         {
             if (!file_exists($directory)) {
-                return true;
+                return false;
             }
             $it = new \RecursiveDirectoryIterator($directory, \FilesystemIterator::SKIP_DOTS);
             $files = new \RecursiveIteratorIterator($it, \RecursiveIteratorIterator::CHILD_FIRST);

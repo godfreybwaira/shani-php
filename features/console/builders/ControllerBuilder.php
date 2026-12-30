@@ -12,94 +12,88 @@ namespace features\console\builders {
     use features\console\CommandContract;
     use features\console\helpers\Formatter;
     use features\console\helpers\ResourceName;
-    use features\console\printer\ConsoleIO;
     use features\storage\LocalStorage;
+    use RuntimeException;
     use shani\launcher\Framework;
 
     final class ControllerBuilder implements LightBuilderInterface
     {
 
-        private readonly string $namespace;
-        private readonly string $rootPath;
-        public readonly string $controllerName;
-        public readonly string $requestMethod;
-        private readonly ModuleBuilder $module;
+        public const DIR = '/logic/controllers';
 
-        public function __construct(ModuleBuilder $module, string $requestMethod = 'GET')
+        private readonly string $namespace;
+        private readonly string $directory;
+        private readonly string $location;
+        private readonly string $controllerName;
+        private readonly string $requestMethod;
+        private readonly ProjectModuleBuilder $module;
+
+        public function __construct(ProjectModuleBuilder $module, string $requestMethod)
         {
             $this->module = $module;
-            $this->requestMethod = strtolower($requestMethod);
-            $this->controllerName = ResourceName::create($module->moduleName->className, 'Controller')->longName;
-            $this->namespace = str_replace('/', '\\', $module->namespace . $module->config->controllers . '\\' . $this->requestMethod);
-            $path = $module->rootPath . $module->config->controllers . DIRECTORY_SEPARATOR;
-            $path .= $this->requestMethod . DIRECTORY_SEPARATOR . $this->controllerName . '.php';
-            $this->rootPath = $path;
+            $this->requestMethod = $requestMethod;
+            $this->directory = $module->getControllerDirectory();
+            $this->controllerName = ResourceName::create(ucfirst(strtolower($requestMethod)), $module->getModuleName()->className)->longName;
+            $this->location = $this->directory . DIRECTORY_SEPARATOR . $this->controllerName . '.php';
+            $this->namespace = $module->getNamespace() . str_replace('/', '\\', self::DIR);
         }
 
-        private function createViews(): ?string
+        public function build(\Closure $progressTracker): void
         {
-            $viewPath = $this->module->rootPath . $this->module->config->views;
-            if (is_dir($viewPath)) {
-                return null;
+            if ($this->exists()) {
+                throw new RuntimeException('Controller "' . $this->controllerName . '" already exists.');
             }
-            mkdir($viewPath, LocalStorage::FILE_MODE, true);
-            $destination = $viewPath . DIRECTORY_SEPARATOR . Framework::HOME_FUNCTION . '.php';
-            $intext = 'Creating view: ' . Framework::HOME_FUNCTION;
-            $outtext = copy(CommandContract::ASSETS . '/view.txt', $destination) ? 'Success' : 'Failed';
-            return Formatter::formatSentence($intext, $outtext);
+            if (!is_dir($this->directory)) {
+                mkdir($this->directory, LocalStorage::FILE_MODE, true);
+            }
+            $search = ['{namespace}', '{controller_name}', '{fn_name}', '{module_name}'];
+            $replace = [$this->namespace, $this->controllerName, Framework::HOME_FUNCTION, $this->module->getModuleName()->className];
+            ///////////////////////////////////////////
+            $intext = 'Creating controller: ' . $this->controllerName;
+            $filecontent = file_get_contents(CommandContract::ASSETS . '/controller.txt');
+            $content = str_replace($search, $replace, $filecontent);
+            $outtext = file_put_contents($this->location, $content) !== false ? 'Success' : 'Failed';
+            $progressTracker(Formatter::formatSentence($intext, $outtext));
         }
 
-        private function createLanguage(): ?string
+        public function delete(\Closure $progressTracker): bool
         {
-            $languagePath = $this->module->rootPath . $this->module->config->languages;
-            $languagePath .= DIRECTORY_SEPARATOR . Framework::HOME_FUNCTION;
-            if (is_dir($languagePath)) {
-                return null;
+            if (!$this->exists()) {
+                throw new RuntimeException('Controller "' . $this->controllerName . '" does not exists.');
             }
-            mkdir($languagePath, LocalStorage::FILE_MODE, true);
-            $intext = 'Creating language directory: ' . Framework::HOME_FUNCTION;
-            $outtext = copy(CommandContract::ASSETS . '/lang.txt', $languagePath . '/en.php') ? 'Success' : 'Failed';
-            return Formatter::formatSentence($intext, $outtext);
+            $intext = 'Deleting controller: ' . $this->controllerName;
+            $outtext = unlink($this->location) !== false ? 'Success' : 'Failed';
+            $progressTracker(Formatter::formatSentence($intext, $outtext));
         }
 
-        #[\Override]
-        public function build(\Closure $progressTracker): self
+        public function exists(): bool
         {
-            if (!$this->module->resourceExists()) {
-                $message = 'Could not create Controller class "' . $this->controllerName;
-                $message .= '", module "' . $this->module->moduleName->originalValue . '" does not exists.';
-                throw new \RuntimeException($message);
-            }
-            if (!$this->resourceExists()) {
-                $progressTracker($this->createViews());
-                $progressTracker($this->createLanguage());
-                ///////////////////////////////////////////
-                $search = ['{namespace}', '{controller_name}', '{fn_name}', '{module_name}'];
-                $replace = [$this->namespace, $this->controllerName, Framework::HOME_FUNCTION, $this->module->moduleName->className];
-                $folder = dirname($this->rootPath);
-                if (!is_dir($folder)) {
-                    mkdir($folder, LocalStorage::FILE_MODE, true);
-                }
-                $filecontent = file_get_contents(CommandContract::ASSETS . '/controller.txt');
-                ///////////////////////////////////////////
-                $intext = 'Creating controller: ' . $this->controllerName;
-                $outtext = file_put_contents($this->rootPath, str_replace($search, $replace, $filecontent)) !== false ? 'Success' : 'Failed';
-                $progressTracker(Formatter::formatSentence($intext, $outtext));
-            }
-            return $this;
+            return is_file($this->location);
         }
 
-        #[\Override]
-        public function resourceExists(): bool
+        public function getLocation(): string
         {
-            return is_file($this->rootPath);
+            return $this->location;
         }
 
-        public function locate(): void
+        public function getName(): string
         {
-            if ($this->resourceExists()) {
-                ConsoleIO::output($this->rootPath);
-            }
+            return $this->controllerName;
+        }
+
+        public function getNamespace(): string
+        {
+            return $this->namespace;
+        }
+
+        public function getDirectory(): string
+        {
+            return $this->directory;
+        }
+
+        public function getProject(): ProjectBuilder
+        {
+            return $this->module->getProject();
         }
     }
 

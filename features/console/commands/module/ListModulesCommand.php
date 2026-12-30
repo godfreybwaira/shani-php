@@ -16,6 +16,7 @@
 
 namespace features\console\commands\module {
 
+    use features\console\builders\ProjectBuilder;
     use features\console\builders\ProjectVersionBuilder;
     use features\console\CommandContract;
     use features\console\CommandRegistry;
@@ -63,15 +64,16 @@ namespace features\console\commands\module {
          */
         public function execute(): void
         {
-            $version = ProjectVersionBuilder::fromProjectName($this->projectName, $this->versionNumber);
+            $project = ProjectBuilder::fromName($this->projectName);
+            $version = new ProjectVersionBuilder($project, $this->versionNumber);
             $modules = $version->getModules();
 
-            if (!$modules->valid()) {
+            if (!$modules->exists()) {
                 throw new \InvalidArgumentException('No module found for version "' . $this->versionNumber . '"');
             }
 
             foreach ($modules as $key => $module) {
-                $this->registry->addResult(Formatter::formatSentence($key + 1, $module->moduleName->directoryName));
+                $this->registry->addResult(Formatter::formatSentence($key + 1, $module->getModuleName()->directoryName));
             }
         }
 

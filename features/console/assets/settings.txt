@@ -1,11 +1,11 @@
 <?php
 
-namespace {namespace}\{config_dir} {
+namespace {namespace} {
 
     use shani\config\PathConfig;
     use shani\contracts\BasicConfiguration;
     use features\middleware\MiddlewareHandlerInterface;
-    use {namespace}\{middleware_dir}\{middleware_name};
+    use {middleware_ns}\{middleware_name};
     use shani\launcher\App;
 
     final class {file_name} extends BasicConfiguration

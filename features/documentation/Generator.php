@@ -9,6 +9,8 @@
 
 namespace features\documentation {
 
+    use features\console\builders\ControllerBuilder;
+    use features\console\builders\ProjectModuleBuilder;
     use features\documentation\scanners\Modules;
     use shani\config\PathConfig;
 
@@ -24,10 +26,10 @@ namespace features\documentation {
          */
         public function __construct(PathConfig $config, array $exclusiveModules = [])
         {
-            $moduleDir = $config->root . $config->modules;
+            $moduleDir = $config->root . ProjectModuleBuilder::DIR;
             $moduleCollection = Modules::scan($moduleDir, $exclusiveModules);
             foreach ($moduleCollection as $modulePath) {
-                $this->modules[] = new Modules(basename($modulePath), $modulePath . $config->controllers);
+                $this->modules[] = new Modules(basename($modulePath), $modulePath . ControllerBuilder::DIR);
             }
         }
 

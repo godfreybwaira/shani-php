@@ -16,7 +16,7 @@
 namespace features\console\commands\broken {
 
     use features\console\builders\AliasBuilder;
-    use features\console\builders\VirtualHostBuilder;
+    use features\console\builders\MyVirtualHostBuilder;
     use features\console\CommandContract;
     use features\console\CommandRegistry;
     use features\console\helpers\Formatter;
@@ -69,7 +69,7 @@ namespace features\console\commands\broken {
             $index = 1;
 
             foreach ($aliases as $aliasPath) {
-                $message = ($index++) . '. ' . basename($aliasPath, '.alias');
+                $message = ($index++) . '. ' . basename($aliasPath, AliasBuilder::SUFFIX);
                 $this->registry->addResult(Formatter::formatSentence($message, 'Broken'));
             }
 
@@ -89,7 +89,7 @@ namespace features\console\commands\broken {
         private function brokenVhosts(): void
         {
             $this->registry->addResult(Formatter::placeLeft('VIRTUAL HOSTS', true));
-            $vhosts = VirtualHostBuilder::getAllBroken();
+            $vhosts = MyVirtualHostBuilder::getAllBroken();
             $index = 1;
 
             foreach ($vhosts as $vhost) {

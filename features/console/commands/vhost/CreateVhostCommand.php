@@ -13,7 +13,7 @@
 
 namespace features\console\commands\vhost {
 
-    use features\console\builders\ProjectBuilder;
+    use features\console\builders\MyProjectBuilder;
     use features\console\builders\ProjectVersionBuilder;
     use features\console\CommandContract;
     use features\console\CommandRegistry;
@@ -68,7 +68,7 @@ namespace features\console\commands\vhost {
          */
         public function execute(): void
         {
-            $project = ProjectBuilder::fromMetaData($this->projectName, $this->hostName);
+            $project = MyProjectBuilder::fromMetaData($this->projectName, $this->hostName);
             $vhost = $project->getActiveHost();
 
             if ($vhost !== null) {
@@ -81,7 +81,7 @@ namespace features\console\commands\vhost {
 
             $version = ProjectVersionBuilder::fromProjectName(
                     $this->projectName,
-                    ProjectBuilder::DEFAULT_VERSION_NUMBER
+                    MyProjectBuilder::DEFAULT_VERSION_NUMBER
             );
             $version->registerVersion(fn($s) => $this->registry->addResult($s));
         }

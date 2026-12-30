@@ -17,14 +17,13 @@ namespace shani\utils {
         public readonly string $privateBucket;
         public readonly string $publicBucket;
         public readonly string $defaultVersion;
-        public readonly string $cgiDirectory;
         public readonly string $requestHeader;
         public readonly string $responseHeader;
         public readonly array $supportedVersions;
 
         public function __construct(
                 string $projectName, string $appStorage, string $privateBucket,
-                string $publicBucket, string $defaultVersion, string $cgiDirectory,
+                string $publicBucket, string $defaultVersion,
                 string $requestHeader, string $responseHeader, array $supportedVersions
         )
         {
@@ -33,7 +32,6 @@ namespace shani\utils {
             $this->privateBucket = $privateBucket;
             $this->publicBucket = $publicBucket;
             $this->defaultVersion = $defaultVersion;
-            $this->cgiDirectory = $cgiDirectory;
             $this->requestHeader = $requestHeader;
             $this->responseHeader = $responseHeader;
             $this->supportedVersions = $supportedVersions;
@@ -45,7 +43,7 @@ namespace shani\utils {
             return new VirtualHostMapper(
                     $host['project_name'], $host['app_storage'],
                     $host['buckets']['private'], $host['buckets']['public'],
-                    $version['default'], $host['cgi_directory'], $version['requesting_header'],
+                    $version['default'], $version['requesting_header'],
                     $version['responding_header'], $version['supported']
             );
         }

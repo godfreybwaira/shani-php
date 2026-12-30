@@ -1,0 +1,93 @@
+<?php
+
+/**
+ * Description of CustomMiddlewareBuilder
+ * @author goddy
+ *
+ * @since v1.0: Dec 28, 2026 at 1:44:37 PM
+ */
+
+namespace features\console\builders {
+
+    use features\console\CommandContract;
+    use features\console\helpers\Formatter;
+    use features\storage\LocalStorage;
+    use features\utils\Directory;
+
+    final class CustomMiddlewareBuilder implements LightBuilderInterface
+    {
+
+        private const BASE_DIR = 'middlewares';
+
+        private readonly ProjectVersionBuilder $version;
+        private readonly string $location;
+        private readonly string $directory;
+        private readonly string $namespace;
+
+        public function __construct(ProjectVersionBuilder $version)
+        {
+            $this->version = $version;
+            $this->directory = $version->getLocation() . DIRECTORY_SEPARATOR . self::BASE_DIR;
+            $this->location = $this->directory . DIRECTORY_SEPARATOR . $this->getName() . '.php';
+            $this->namespace = $version->getNamespace() . '\\' . self::BASE_DIR;
+        }
+
+        public function build(\Closure $progressTracker): void
+        {
+
+            $filename = $this->getName();
+            if ($this->exists()) {
+                throw new \RuntimeException('File "' . $filename . '" already exists.');
+            }
+            if (!is_dir($this->directory)) {
+                mkdir($this->directory, LocalStorage::FILE_MODE, true);
+            }
+            $testTemplate = CommandContract::ASSETS . DIRECTORY_SEPARATOR . 'mw.txt';
+            $search = ['{namespace}', '{middleware_name}'];
+            $replace = [$this->namespace, $filename];
+            $testContent = str_replace($search, $replace, file_get_contents($testTemplate));
+
+            $outtext = file_put_contents($this->location, $testContent) !== false ? 'Success' : 'Failed';
+            $progressTracker(Formatter::formatSentence('Creating middleware: ' . $this->getName(), $outtext));
+        }
+
+        public function delete(\Closure $progressTracker): bool
+        {
+            $result = Directory::delete($this->directory);
+            $outtext = $result ? 'Success' : 'Failed';
+            $progressTracker(Formatter::formatSentence('Deleting middleware class: ' . $this->getName(), $outtext));
+            return $result;
+        }
+
+        public function exists(): bool
+        {
+            return is_file($this->location);
+        }
+
+        public function getLocation(): string
+        {
+            return $this->location;
+        }
+
+        public function getName(): string
+        {
+            return 'CustomMiddlewareHandler';
+        }
+
+        public function getNamespace(): string
+        {
+            return $this->namespace;
+        }
+
+        public function getProject(): ProjectBuilder
+        {
+            return $this->version->getProject();
+        }
+
+        public function getDirectory(): string
+        {
+            return $this->directory;
+        }
+    }
+
+}

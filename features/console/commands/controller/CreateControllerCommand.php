@@ -50,9 +50,14 @@ namespace features\console\commands\controller {
         /**
          * The HTTP request method associated with the controller (e.g., GET, POST).
          *
-         * @var string
+         * @var array
          */
-        private readonly string $requestMethod;
+        private readonly array $requestMethods;
+
+        /**
+         * Default request methods if none is provided
+         */
+        public const DEFAULT_METHODS = ['GET', 'POST', 'DELETE', 'PUT'];
 
         /**
          * Initializes the command with its registry and metadata.
@@ -64,9 +69,12 @@ namespace features\console\commands\controller {
             parent::__construct(
                     $registry,
                     'create:controller',
-                    'project_name@version_number@module_name@request_method',
-                    'Create a new project controller, its associated service, dto, entity, view and language file',
-                    'blog@v1@posts@get'
+                    'project_name@version_number@module_name[@request_methods]',
+                    'Create a new project controller, its associated service, dto,'
+                    . 'entity, view and language file. If the controller exists it skipped.'
+                    . 'You can choose more than one request method by separating them with a comma.'
+                    . 'Default methods are GET, POST, DELETE, and PUT if none is specified.',
+                    'blog@v1@posts@get,patch,delete'
             );
         }
 
@@ -82,8 +90,21 @@ namespace features\console\commands\controller {
         public function execute(): void
         {
             $module = ModuleBuilder::fromModuleName($this->moduleName, $this->projectName, $this->versionNumber);
-            $controller = new ControllerBuilder($module, $this->requestMethod);
-            $controller->build(fn($s) => $this->registry->addResult($s));
+            foreach ($this->requestMethods as $method) {
+                $controller = new ControllerBuilder($module, $method);
+                $controller->build(fn($s) => $this->registry->addResult($s));
+            }
+        }
+
+        private static function deserializeRequestMethods(?string $methods): array
+        {
+            if (empty($methods)) {
+                return self::DEFAULT_METHODS;
+            }
+            if (preg_match('/^[a-z]+(,[a-z]+)*$/i', $methods) === 1) {
+                return explode(',', $methods);
+            }
+            throw new \RuntimeException('Valid request methods should contains a-z letters and separated by comma if there is more than one method.');
         }
 
         /**
@@ -102,25 +123,27 @@ namespace features\console\commands\controller {
          */
         public function parse(string ...$args): ?string
         {
+            $methods = null;
             if (empty($args)) {
                 $selector = new ResourceSelector();
                 $this->projectName = $selector->selectProject();
                 $this->versionNumber = $selector->selectProjectVersion();
                 $this->moduleName = $selector->selectModule();
-                $this->requestMethod = ConsoleIO::read('What is the request method?', $this->validIdentifier);
+                $methods = ConsoleIO::read('Enter request methods (Press ENTER to skip):', fn($s) => true);
             } else {
                 $values = explode(self::SEPARATOR, $args[0]);
-                if (count($values) < 4) {
-                    throw new \ArgumentCountError('At least four arguments are required.');
+                if (count($values) < 3) {
+                    throw new \ArgumentCountError('At least three arguments are required.');
                 }
                 $this->projectName = ResourceName::create($values[0])->shortName;
                 $this->versionNumber = ResourceName::create($values[1])->shortName;
                 $this->moduleName = ModuleName::create($values[2]);
-                $this->requestMethod = ResourceName::create($values[3])->shortName;
+                $methods = $values[3] ?? null;
             }
+            $this->requestMethods = self::deserializeRequestMethods($methods);
             $parameters = $this->projectName . self::SEPARATOR . $this->versionNumber;
             $parameters .= self::SEPARATOR . $this->moduleName->className . self::SEPARATOR;
-            return $parameters . $this->requestMethod;
+            return $parameters . implode(',', $this->requestMethods);
         }
     }
 

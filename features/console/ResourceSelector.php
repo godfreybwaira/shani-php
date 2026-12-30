@@ -2,17 +2,18 @@
 
 namespace features\console {
 
-    use Closure;
-    use features\console\builders\ModuleBuilder;
+    use features\console\builders\AliasBuilder;
+    use features\console\builders\ControllerBuilder;
     use features\console\builders\ProjectBuilder;
+    use features\console\builders\ProjectModuleBuilder;
     use features\console\builders\ProjectVersionBuilder;
+    use features\console\builders\VirtualHostBuilder;
     use features\console\helpers\AsymmetricKeyPairType;
     use features\console\helpers\AuthType;
     use features\console\helpers\ModuleName;
     use features\console\helpers\SelectedProjectResource;
     use features\console\printer\ConsoleIO;
     use features\crypto\CryptoAlgorithm;
-    use shani\launcher\Framework;
 
     /**
      * Handles interactive resource selection for console operations.
@@ -29,7 +30,6 @@ namespace features\console {
         private ?string $projectName;
         private ?string $versionNumber;
         private ?ModuleName $moduleName;
-        private readonly ?string $requestMethod;
         private readonly ?string $hostName;
         private readonly ?string $aliasName;
         private readonly ?string $authType;
@@ -52,13 +52,13 @@ namespace features\console {
         /**
          * Displays a list of resources and prompts the user to choose one.
          *
-         * @param array   $availableResources List of resources to choose from.
+         * @param \Generator|array   $availableResources List of resources to choose from.
          * @param bool    $required           Whether selection is mandatory.
-         * @param Closure $cleaner           Function to clean/format resource names.
+         * @param \Closure $cleaner           Function to clean/format resource names.
          *
          * @return string|null The selected resource name or null if skipped.
          */
-        private static function resourceChooser(array $availableResources, bool $required, Closure $cleaner): ?string
+        private static function resourceChooser(\Generator|array $availableResources, bool $required, \Closure $cleaner): ?string
         {
             $id = 0;
             $resources = [];
@@ -94,8 +94,8 @@ namespace features\console {
             } else {
                 ConsoleIO::output('Select a project or press ENTER to skip:');
             }
-            $projects = array_diff(scandir(Framework::DIR_APPS), ['.', '..']);
-            $this->projectName = self::resourceChooser($projects, $required, fn(string $s) => $s);
+            $projects = ProjectBuilder::getAll();
+            $this->projectName = self::resourceChooser($projects, $required, fn(ProjectBuilder $p) => $p->getName());
             return $this->projectName;
         }
 
@@ -135,8 +135,8 @@ namespace features\console {
             } else {
                 ConsoleIO::output('Select a host or press ENTER to skip:');
             }
-            $hosts = glob(Framework::DIR_HOSTS . '/*.yml');
-            $this->hostName = self::resourceChooser($hosts, $required, fn(string $s) => basename($s, '.yml'));
+            $hosts = VirtualHostBuilder::getAll();
+            $this->hostName = self::resourceChooser($hosts, $required, fn(VirtualHostBuilder $s) => $s->getName());
             return $this->hostName;
         }
 
@@ -154,8 +154,8 @@ namespace features\console {
             } else {
                 ConsoleIO::output('Select a host alias or press ENTER to skip:');
             }
-            $aliases = glob(Framework::DIR_HOSTS . '/*.alias');
-            $this->aliasName = self::resourceChooser($aliases, $required, fn(string $s) => basename($s, '.alias'));
+            $aliases = AliasBuilder::getAll();
+            $this->aliasName = self::resourceChooser($aliases, $required, fn(AliasBuilder $s) => $s->getName());
             return $this->aliasName;
         }
 
@@ -176,12 +176,8 @@ namespace features\console {
             } else {
                 ConsoleIO::output('Select the project version or press ENTER to skip:');
             }
-            $generator = ProjectBuilder::fromName($this->projectName)->getVersions();
-            $versions = [];
-            foreach ($generator as $version) {
-                $versions[] = $version->versionNumber;
-            }
-            $this->versionNumber = self::resourceChooser($versions, $required, fn(string $s) => $s);
+            $versions = ProjectBuilder::fromName($this->projectName)->getVersions();
+            $this->versionNumber = self::resourceChooser($versions, $required, fn(ProjectVersionBuilder $s) => $s->getName());
             return $this->versionNumber;
         }
 
@@ -202,39 +198,11 @@ namespace features\console {
             } else {
                 ConsoleIO::output('Select the module or press ENTER to skip:');
             }
-            $modules = [];
-            $version = ProjectVersionBuilder::fromProjectName($this->projectName, $this->versionNumber);
-            $generator = $version->getModules();
-            foreach ($generator as $module) {
-                $modules[] = $module->moduleName;
-            }
-            $name = self::resourceChooser($modules, $required, fn(ModuleName $s) => $s->originalValue);
+            $project = ProjectBuilder::fromName($this->projectName);
+            $version = new ProjectVersionBuilder($project, $this->versionNumber);
+            $name = self::resourceChooser($version->getModules(), $required, fn(ProjectModuleBuilder $m) => $m->getName());
             $this->moduleName = ModuleName::create($name);
             return $this->moduleName;
-        }
-
-        /**
-         * Prompts the user to select an HTTP request method.
-         *
-         * @param bool $required Whether selection is mandatory.
-         *
-         * @return string|null The selected request method or null if skipped.
-         */
-        public function selectRequestMethod(bool $required = true): ?string
-        {
-            if ($required) {
-                ConsoleIO::output('Select the HTTP request method:');
-            } else {
-                ConsoleIO::output('Select the HTTP request method or press ENTER to skip:');
-            }
-            $methods = [];
-            $module = ModuleBuilder::fromModuleName($this->moduleName, $this->projectName, $this->versionNumber);
-            $controllers = $module->getControllers();
-            foreach ($controllers as $controller) {
-                $methods[] = strtoupper($controller->requestMethod);
-            }
-            $this->requestMethod = self::resourceChooser($methods, $required, fn(string $s) => $s);
-            return $this->requestMethod;
         }
 
         public function selectAuthType(bool $required = true): ?string
@@ -268,6 +236,19 @@ namespace features\console {
                 ConsoleIO::output('Select a curve name or press ENTER to skip:');
             }
             return self::resourceChooser(openssl_get_curve_names(), $required, fn($s) => $s);
+        }
+
+        public function selectController(bool $required = true): ?string
+        {
+            if ($required) {
+                ConsoleIO::output('Select a controller:');
+            } else {
+                ConsoleIO::output('Select a controller or press ENTER to skip:');
+            }
+            $project = ProjectBuilder::fromName($this->projectName);
+            $version = new ProjectVersionBuilder($project, $this->versionNumber);
+            $module = new ProjectModuleBuilder($version, $this->moduleName);
+            return self::resourceChooser($module->getControllers(), $required, fn(ControllerBuilder $s) => $s->getName());
         }
     }
 

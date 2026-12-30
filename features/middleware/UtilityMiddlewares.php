@@ -83,7 +83,7 @@ namespace features\middleware {
         public static function handleEmptyurlPath(App $app): void
         {
             if ($app->request->uri->path() === '/') {
-                $app->request->changeRoute(RequestRoute::fromPath($app->config->pathConfig()->homePath));
+                $app->request->changeRoute(RequestRoute::fromPath($app->request->method, $app->config->pathConfig()->homePath));
             }
         }
 

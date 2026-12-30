@@ -14,9 +14,28 @@ namespace features\console\helpers {
     final class ResourceName implements \Stringable
     {
 
+        /**
+         * A short resource name without suffix
+         * @var string
+         */
         public readonly string $shortName;
+
+        /**
+         * Resource name suffix
+         * @var string
+         */
         public readonly string $suffix;
+
+        /**
+         * A long resource name including short name and a suffix
+         * @var string
+         */
         public readonly string $longName;
+
+        /**
+         * Original unchanged name
+         * @var string
+         */
         public readonly string $originalName;
 
         private function __construct(string $name, string $suffix)

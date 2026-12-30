@@ -64,13 +64,6 @@ namespace shani\launcher {
         public const PERMISSION_CODE_LENGTH = 8;
 
         /**
-         * Suffix applied to controller classes.
-         *
-         * Example: UserController
-         */
-        public const SUFFIX_CONTROLLER = 'Controller';
-
-        /**
          * Suffix applied to service classes.
          *
          * Example: PaymentService

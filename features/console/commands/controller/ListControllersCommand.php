@@ -77,12 +77,9 @@ namespace features\console\commands\controller {
         {
             $module = ModuleBuilder::fromModuleName($this->moduleName, $this->projectName, $this->versionNumber);
             $controllers = $module->getControllers();
-
-            foreach ($controllers as $key => $controller) {
-                $outtext = '[ ' . strtoupper($controller->requestMethod) . ' ] ' . $controller->controllerName;
-                $this->registry->addResult(
-                        Formatter::formatSentence($key + 1, $outtext)
-                );
+            foreach ($controllers as $key => $controllerName) {
+                $outtext = Formatter::formatSentence($key + 1, $controllerName);
+                $this->registry->addResult($outtext);
             }
         }
 

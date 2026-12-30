@@ -15,58 +15,105 @@ namespace features\console\builders {
     final class AuthBuilder implements LightBuilderInterface
     {
 
-        private readonly ProjectVersionBuilder $version;
+        private const AUTH_DIR = 'auth';
+
         private readonly AuthType $type;
+        private readonly string $location;
+        private readonly string $namespace;
+        private readonly string $className;
+        private readonly ProjectVersionBuilder $version;
 
         public function __construct(ProjectVersionBuilder $version, AuthType $type)
         {
-            $this->version = $version;
             $this->type = $type;
+            $this->version = $version;
+            $this->className = $this->getAuthenticationClass($type);
+            $this->location = $version->getLocation() . DIRECTORY_SEPARATOR . ProjectConfigBuilder::CONFIG_DIR . DIRECTORY_SEPARATOR . self::AUTH_DIR;
+            $this->namespace = $version->getNamespace() . str_replace('/', '\\', ProjectConfigBuilder::CONFIG_DIR . '\\' . self::AUTH_DIR);
         }
 
-        public function build(\Closure $progressTracker): LightBuilderInterface
+        public function build(\Closure $progressTracker): void
         {
             if ($this->type === AuthType::AUTH_ALL) {
-                return $this->createAllAuthTypes($progressTracker);
+                $this->createAllAuthTypes($progressTracker);
+            } else {
+                $path = $this->createAuthMethod($this->type);
+                if ($path === null) {
+                    throw new \RuntimeException('Authentication type "' . $this->type->value . '" could not be created. Check if it exists.');
+                }
+                $progressTracker(Formatter::formatSentence('Creating class "' . $path . '"', 'Success'));
             }
-            $path = self::createAuthMthod($this->version, $this->type);
-            if ($path === null) {
-                throw new \RuntimeException('Authentication type "' . $this->type->value . '" could not be created. Check if it exists.');
-            }
-            $progressTracker(Formatter::formatSentence('Creating class "' . $path . '"', 'Success'));
-            return $this;
         }
 
-        private function createAllAuthTypes(\Closure $progressTracker): LightBuilderInterface
+        private function createAllAuthTypes(\Closure $progressTracker): void
         {
             array_map(function (AuthType $type)use (&$progressTracker) {
-                if ($type !== AuthType::AUTH_ALL) {
-                    $path = self::createAuthMthod($this->version, $type);
-                    if ($path === null) {
-                        $progressTracker(Formatter::formatSentence('Creating Authentication type "' . $type->value . '"', 'Failed'));
-                    } else {
-                        $progressTracker(Formatter::formatSentence('Creating class "' . $path . '"', 'Success'));
-                    }
+                if ($type === AuthType::AUTH_ALL) {
+                    return;
+                }
+                $path = $this->createAuthMethod($type);
+                if ($path === null) {
+                    $progressTracker(Formatter::formatSentence('Creating Authentication type "' . $type->value . '"', 'Failed'));
+                } else {
+                    $progressTracker(Formatter::formatSentence('Creating class "' . $path . '"', 'Success'));
                 }
             }, AuthType::cases());
-            return $this;
         }
 
-        private static function createAuthMthod(ProjectVersionBuilder $version, AuthType $type): ?string
+        private function getAuthenticationClass(AuthType $type): string
         {
-            $filename = 'auth' . DIRECTORY_SEPARATOR . $type->value . '.txt';
-            $className = match ($type) {
-                AuthType::AUTH_DEFAULT => 'DefaultAuthenticator',
+            return match ($type) {
                 AuthType::AUTH_JWT => 'JwtAuthenticator',
                 AuthType::AUTH_BASIC => 'BasicAuthenticator',
+                AuthType::AUTH_DEFAULT, AuthType::AUTH_ALL => 'DefaultAuthenticator',
                 default => throw new \RuntimeException('Unsupported authentication type "' . $type->value . '"')
             };
-            return $version->createAuthenticator($filename, $className);
         }
 
-        public function resourceExists(): bool
+        private function createAuthMethod(AuthType $type): ?string
         {
-            return false;
+            if (!is_dir($this->location)) {
+                mkdir($this->location, LocalStorage::FILE_MODE, true);
+            }
+            $className = $this->getAuthenticationClass($type);
+            $filepath = $this->location . DIRECTORY_SEPARATOR . $className . '.php';
+            $shortPath = substr($filepath, strlen(Framework::DIR_APPS) + 1);
+            if (is_file($filepath)) {
+                throw new \RuntimeException('File "' . $shortPath . '" exists.');
+            }
+            $filename = 'auth' . DIRECTORY_SEPARATOR . $type->value . '.txt';
+            $testTemplate = CommandContract::ASSETS . DIRECTORY_SEPARATOR . $filename;
+            $search = ['{namespace}', '{class_name}'];
+            $replace = [$this->namespace, $className];
+            $testContent = str_replace($search, $replace, file_get_contents($testTemplate));
+            return file_put_contents($filepath, $testContent) !== false ? $shortPath : null;
+        }
+
+        public function delete(\Closure $progressTracker): bool
+        {
+            $intext = 'Deleting authentication type "' . $this->type->value . '"';
+            $outtext = $this->resourceExists() && unlink($this->location) ? 'Success' : 'Failed';
+            $progressTracker(Formatter::formatSentence($intext, $outtext));
+        }
+
+        public function exists(): bool
+        {
+            return is_dir($this->location);
+        }
+
+        public function getLocation(): string
+        {
+            return $this->location;
+        }
+
+        public function getName(): string
+        {
+            return $this->className;
+        }
+
+        public function getProject(): ProjectBuilder
+        {
+            return $this->version->getProject();
         }
     }
 

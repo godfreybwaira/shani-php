@@ -98,8 +98,8 @@ namespace features\console\commands\routes {
             if (!$routes->valid()) {
                 throw new \InvalidArgumentException('No routes found for module "' . $module->moduleName->originalValue . '"');
             }
-            foreach ($routes as $name => $method) {
-                $this->registry->addResult(Formatter::formatSentence(($counter++) . '. ' . $name, $method));
+            foreach ($routes as $name) {
+                $this->registry->addResult(($counter++) . '. ' . $name);
             }
             return $counter;
         }

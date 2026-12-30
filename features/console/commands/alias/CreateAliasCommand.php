@@ -16,7 +16,7 @@
 namespace features\console\commands\alias {
 
     use features\console\builders\AliasBuilder;
-    use features\console\builders\VirtualHostBuilder;
+    use features\console\builders\MyVirtualHostBuilder;
     use features\console\CommandContract;
     use features\console\CommandRegistry;
     use features\console\helpers\HostName;
@@ -61,7 +61,7 @@ namespace features\console\commands\alias {
          */
         public function execute(): void
         {
-            $vhost = VirtualHostBuilder::fromHostName($this->hostName);
+            $vhost = MyVirtualHostBuilder::fromHostName($this->hostName);
             $alias = new AliasBuilder($vhost, $this->aliasName);
             $alias->build(fn($s) => $this->registry->addResult($s));
         }

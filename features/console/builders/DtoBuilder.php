@@ -12,57 +12,92 @@ namespace features\console\builders {
     use features\console\CommandContract;
     use features\console\helpers\Formatter;
     use features\console\helpers\ResourceName;
-    use features\console\printer\ConsoleIO;
     use features\storage\LocalStorage;
+    use features\utils\Directory;
 
     final class DtoBuilder implements LightBuilderInterface
     {
 
+        public const SUFFIX = 'Dto';
+        public const DIR = '/data/dto';
+
         private readonly string $namespace;
-        private readonly string $rootPath;
-        private readonly EntityBuilder $entity;
-        public readonly string $dtoName;
+        private readonly string $location;
+        private readonly string $directory;
+        private readonly ProjectModuleBuilder $module;
+        private readonly ResourceName $resource;
+        private readonly string $dtoName;
 
-        public function __construct(EntityBuilder $entity, string $dtoName = null)
+        public function __construct(ProjectModuleBuilder $module, string $dtoName)
         {
-            $this->entity = $entity;
-            $this->dtoName = ResourceName::create($dtoName ?? $entity->module->moduleName->className, 'Dto')->longName;
-            $this->namespace = str_replace('/', '\\', $entity->module->namespace . $entity->module->config->dto);
-            $this->rootPath = $entity->module->rootPath . $entity->module->config->dto . DIRECTORY_SEPARATOR . $this->dtoName . '.php';
+            $this->module = $module;
+            $this->resource = ResourceName::create($dtoName, self::SUFFIX);
+            $this->dtoName = $this->resource->longName;
+            $this->namespace = str_replace('/', '\\', $module->getNamespace() . self::DIR);
+            $this->directory = $module->getDtoDirectory();
+            $this->location = $this->directory . DIRECTORY_SEPARATOR . $this->dtoName . '.php';
         }
 
         #[\Override]
-        public function build(\Closure $progressTracker): self
+        public function build(\Closure $progressTracker): void
         {
-            if (!$this->entity->module->resourceExists()) {
-                throw new \RuntimeException('Could not create DTO "' . $this->dtoName . '", module "' . $this->entity->module->moduleName . '" does not exists.');
+            if (!$this->module->exists()) {
+                throw new \RuntimeException('Could not create DTO "' . $this->dtoName . '", module "' . $this->module->getName() . '" does not exists.');
             }
-            if ($this->resourceExists()) {
-                throw new \RuntimeException('Could not create DTO "' . $this->dtoName . '", it exists already.');
+            if ($this->exists()) {
+                throw new \RuntimeException('DTO class "' . $this->dtoName . '" already exists.');
             }
+            if (!is_dir($this->directory)) {
+                mkdir($this->directory, LocalStorage::FILE_MODE, true);
+            }
+
+            $entity = new EntityBuilder($this->module, $this->resource->shortName);
             $search = ['{namespace}', '{dto_name}', '{entity_name}', '{entity_ns}'];
-            $replace = [$this->namespace, $this->dtoName, $this->entity->entityName, $this->entity->namespace];
-            $folder = dirname($this->rootPath);
-            if (!is_dir($folder)) {
-                mkdir($folder, LocalStorage::FILE_MODE, true);
-            }
+            $replace = [$this->namespace, $this->dtoName, $entity->getName(), $entity->getNamespace()];
             $content = str_replace($search, $replace, file_get_contents(CommandContract::ASSETS . '/dto.txt'));
-            $outtext = file_put_contents($this->rootPath, $content) !== false ? 'Success' : 'Failed';
+            $outtext = file_put_contents($this->location, $content) !== false ? 'Success' : 'Failed';
             $progressTracker(Formatter::formatSentence('Creating DTO: ' . $this->dtoName, $outtext));
-            return $this;
         }
 
-        #[\Override]
-        public function resourceExists(): bool
+        public function delete(\Closure $progressTracker): bool
         {
-            return is_file($this->rootPath);
-        }
-
-        public function locate(): void
-        {
-            if ($this->resourceExists()) {
-                ConsoleIO::output($this->rootPath);
+            if (!$this->exists()) {
+                throw new \RuntimeException('DTO class "' . $this->dtoName . '" does not exists.');
             }
+            $result = Directory::delete($this->location);
+            $outtext = $result ? 'Success' : 'Failed';
+            $progressTracker(Formatter::formatSentence('Deleting DTO class: ' . $this->dtoName, $outtext));
+            return $result;
+        }
+
+        public function exists(): bool
+        {
+            return is_file($this->location);
+        }
+
+        public function getLocation(): string
+        {
+            return $this->location;
+        }
+
+        public function getName(): string
+        {
+            return $this->dtoName;
+        }
+
+        public function getDirectory(): string
+        {
+            return $this->directory;
+        }
+
+        public function getNamespace(): string
+        {
+            return $this->namespace;
+        }
+
+        public function getProject(): ProjectBuilder
+        {
+            return $this->module->getProject();
         }
     }
 

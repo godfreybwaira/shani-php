@@ -46,11 +46,10 @@ namespace features\console\commands\controller {
         private readonly string $projectName;
 
         /**
-         * The HTTP request method associated with the controller (e.g., GET, POST).
-         *
+         * The name of controller to locate
          * @var string
          */
-        private readonly string $requestMethod;
+        private readonly string $controllerName;
 
         /**
          * Initializes the command with its registry and metadata.
@@ -79,8 +78,8 @@ namespace features\console\commands\controller {
         public function execute(): void
         {
             $module = ModuleBuilder::fromModuleName($this->moduleName, $this->projectName, $this->versionNumber);
-            $controller = new ControllerBuilder($module, $this->requestMethod);
-            $controller->locate();
+            $controller = new ControllerBuilder($module);
+            $controller->locate($this->controllerName);
         }
 
         /**
@@ -104,7 +103,7 @@ namespace features\console\commands\controller {
                 $this->projectName = $selector->selectProject();
                 $this->versionNumber = $selector->selectProjectVersion();
                 $this->moduleName = $selector->selectModule();
-                $this->requestMethod = $selector->selectRequestMethod();
+                $this->controllerName = $selector->selectController();
             } else {
                 $values = explode(self::SEPARATOR, $args[0]);
                 if (count($values) < 4) {
@@ -113,11 +112,11 @@ namespace features\console\commands\controller {
                 $this->projectName = ResourceName::create($values[0])->shortName;
                 $this->versionNumber = ResourceName::create($values[1])->shortName;
                 $this->moduleName = ModuleName::create($values[2]);
-                $this->requestMethod = ResourceName::create($values[3])->shortName;
+                $this->controllerName = ResourceName::create($values[3], '.php')->shortName;
             }
             $parameters = $this->projectName . self::SEPARATOR . $this->versionNumber;
-            $parameters .= self::SEPARATOR . $this->moduleName->className . self::SEPARATOR;
-            return $parameters . $this->requestMethod;
+            $parameters .= self::SEPARATOR . $this->moduleName->className;
+            return $parameters . self::SEPARATOR . $this->controllerName;
         }
     }
 

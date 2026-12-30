@@ -1,6 +1,6 @@
 <?php
 
-namespace {namespace}\{test_dir} {
+namespace {namespace} {
 
     use features\test\helpers\TestSeverity;
     use features\test\TestCase;

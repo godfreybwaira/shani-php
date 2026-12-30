@@ -15,7 +15,7 @@ namespace features\console\helpers {
         public static function create(string $value): string
         {
             self::validate($value);
-            return $value;
+            return strtolower($value);
         }
 
         /**
