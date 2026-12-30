@@ -91,9 +91,15 @@ namespace features\console\builders {
 
         public function delete(\Closure $progressTracker): bool
         {
+            if (!$this->exists()) {
+                $progressTracker(Formatter::formatSentence('Authentication type "' . $this->type->value . '" does not exists', 'Failed'));
+                return false;
+            }
             $intext = 'Deleting authentication type "' . $this->type->value . '"';
-            $outtext = $this->resourceExists() && unlink($this->location) ? 'Success' : 'Failed';
+            $result = unlink($this->location) !== false;
+            $outtext = $result ? 'Success' : 'Failed';
             $progressTracker(Formatter::formatSentence($intext, $outtext));
+            return $result;
         }
 
         public function exists(): bool

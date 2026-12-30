@@ -94,29 +94,6 @@ namespace features\console\builders {
                 return null;
             }
         }
-
-        public static function fromName(string $projectName): MyProjectBuilder
-        {
-            $hostfiles = glob(Framework::DIR_HOSTS . '/*.yml');
-            foreach ($hostfiles as $file) {
-                $config = yaml_parse_file($file);
-                if ($config['project_name'] === $projectName) {
-                    return MyProjectBuilder::fromMetaData($projectName, basename($file, '.yml'));
-                }
-            }
-            throw new \InvalidArgumentException('Project "' . $projectName . '" has no host');
-        }
-
-        public static function getAll(): \Generator
-        {
-            $directories = array_diff(scandir(Framework::DIR_APPS), ['.', '..']);
-            if (empty($directories)) {
-                throw new \RuntimeException('No project found.');
-            }
-            foreach ($directories as $projectName) {
-                yield MyProjectBuilder::fromName($projectName);
-            }
-        }
     }
 
 }

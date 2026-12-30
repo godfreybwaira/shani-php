@@ -81,7 +81,7 @@ namespace features\console\commands\vhost {
 
             $version = ProjectVersionBuilder::fromProjectName(
                     $this->projectName,
-                    MyProjectBuilder::DEFAULT_VERSION_NUMBER
+                    ProjectBuilder::DEFAULT_VERSION_NUMBER
             );
             $version->registerVersion(fn($s) => $this->registry->addResult($s));
         }

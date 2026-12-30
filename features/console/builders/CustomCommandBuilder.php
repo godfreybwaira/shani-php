@@ -52,9 +52,13 @@ namespace features\console\builders {
 
         public function delete(\Closure $progressTracker): bool
         {
-            $result = Directory::delete($this->directory);
+            if (!$this->exists()) {
+                $progressTracker(Formatter::formatSentence('Command "' . $this->getName() . '" does not exists.', 'Failed'));
+                return false;
+            }
+            $result = unlink($this->location) !== false;
             $outtext = $result ? 'Success' : 'Failed';
-            $progressTracker(Formatter::formatSentence('Deleting command class: ' . $this->getName(), $outtext));
+            $progressTracker(Formatter::formatSentence('Deleting command: ' . $this->getName(), $outtext));
             return $result;
         }
 

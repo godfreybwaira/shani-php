@@ -102,14 +102,16 @@ namespace features\console\builders {
         public function delete(\Closure $progressTracker): bool
         {
             $this->cgi->delete($progressTracker);
-            $this->vhost->delete($progressTracker);
-            $versions = ProjectVersionBuilder::getAll($this->projectName);
+            $versions = $this->getVersions();
             foreach ($versions as $version) {
                 $version->delete($progressTracker);
             }
-            $resultText = Directory::delete($this->location) ? 'Success' : 'Failed';
-            $intext = 'Deleting project "' . $this->projectName . '"';
-            $progressTracker(Formatter::formatSentence($intext, $resultText));
+            $this->vhost->delete($progressTracker);
+            $intext = 'Deleting project: ' . $this->projectName;
+            $result = Directory::delete($this->location);
+            $outtext = $result ? 'Success' : 'Failed';
+            $progressTracker(Formatter::formatSentence($intext, $outtext));
+            return $result;
         }
 
         public function getProject(): ProjectBuilder

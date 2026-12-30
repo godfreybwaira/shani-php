@@ -34,13 +34,6 @@ namespace features\console\builders {
             }
         }
 
-        public function delete(\Closure $progressTracker): void
-        {
-            $intext = 'Deleting alias "' . $this->aliasName . '"';
-            $outtext = $this->resourceExists() && unlink($this->location) ? 'Success' : 'Failed';
-            $progressTracker(Formatter::formatSentence($intext, $outtext));
-        }
-
         public function rename(string $newName, \Closure $progressTracker): void
         {
             if (!$this->resourceExists()) {

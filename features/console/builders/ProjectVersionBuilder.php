@@ -116,7 +116,8 @@ namespace features\console\builders {
         public function delete(\Closure $progressTracker): bool
         {
             if (!$this->exists()) {
-                throw new InvalidArgumentException('Project version "' . $this->versionNumber . '" does not exists.');
+                $progressTracker(Formatter::formatSentence('Project version "' . $this->versionNumber . '" does not exists.', 'Failed'));
+                return false;
             }
             $this->command->delete($progressTracker);
             $this->config->delete($progressTracker);
@@ -124,10 +125,11 @@ namespace features\console\builders {
             $this->settings->delete($progressTracker);
             $this->module->delete($progressTracker);
             $this->test->delete($progressTracker);
-            $intext = 'Deleting project version "' . $this->versionNumber . '"';
-            $outtext = Directory::delete($this->location) ? 'Success' : 'Failed';
+            $intext = 'Deleting project version:' . $this->versionNumber;
+            $result = Directory::delete($this->location);
+            $outtext = $result ? 'Success' : 'Failed';
             $progressTracker(Formatter::formatSentence($intext, $outtext));
-            return false;
+            return $result;
         }
 
         public static function getDefaultModuleName(): ModuleName

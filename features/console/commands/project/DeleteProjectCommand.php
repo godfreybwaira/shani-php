@@ -18,7 +18,7 @@
 
 namespace features\console\commands\project {
 
-    use features\console\builders\MyProjectBuilder;
+    use features\console\builders\ProjectBuilder;
     use features\console\CommandContract;
     use features\console\CommandRegistry;
     use features\console\printer\ConsoleIO;
@@ -60,7 +60,7 @@ namespace features\console\commands\project {
          */
         public function execute(): void
         {
-            $project = MyProjectBuilder::fromName($this->projectName);
+            $project = ProjectBuilder::fromName($this->projectName);
             $project->delete(fn($s) => $this->registry->addResult($s));
         }
 

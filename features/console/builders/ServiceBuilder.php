@@ -56,11 +56,12 @@ namespace features\console\builders {
         public function delete(\Closure $progressTracker): bool
         {
             if (!$this->exists()) {
-                throw new \RuntimeException('Service class "' . $this->serviceName . '" does not exists.');
+                $progressTracker(Formatter::formatSentence('Service "' . $this->serviceName . '" does not exists.', 'Failed'));
+                return false;
             }
-            $result = Directory::delete($this->location);
+            $result = unlink($this->location) !== false;
             $outtext = $result ? 'Success' : 'Failed';
-            $progressTracker(Formatter::formatSentence('Deleting service class: ' . $this->serviceName, $outtext));
+            $progressTracker(Formatter::formatSentence('Deleting service: ' . $this->serviceName, $outtext));
             return $result;
         }
 

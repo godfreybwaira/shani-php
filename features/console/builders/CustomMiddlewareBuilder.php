@@ -12,7 +12,6 @@ namespace features\console\builders {
     use features\console\CommandContract;
     use features\console\helpers\Formatter;
     use features\storage\LocalStorage;
-    use features\utils\Directory;
 
     final class CustomMiddlewareBuilder implements LightBuilderInterface
     {
@@ -53,9 +52,13 @@ namespace features\console\builders {
 
         public function delete(\Closure $progressTracker): bool
         {
-            $result = Directory::delete($this->directory);
+            if (!$this->exists()) {
+                $progressTracker(Formatter::formatSentence('Middleware "' . $this->getName() . '" does not exists.', 'Failed'));
+                return false;
+            }
+            $result = unlink($this->location) !== false;
             $outtext = $result ? 'Success' : 'Failed';
-            $progressTracker(Formatter::formatSentence('Deleting middleware class: ' . $this->getName(), $outtext));
+            $progressTracker(Formatter::formatSentence('Deleting middleware: ' . $this->getName(), $outtext));
             return $result;
         }
 
@@ -82,11 +85,6 @@ namespace features\console\builders {
         public function getProject(): ProjectBuilder
         {
             return $this->version->getProject();
-        }
-
-        public function getDirectory(): string
-        {
-            return $this->directory;
         }
     }
 

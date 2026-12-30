@@ -122,8 +122,10 @@ namespace features\console\builders {
                 }
             }
             $intext = 'Deleting host: ' . $this->hostName;
-            $outtext = unlink($this->location) ? 'Success' : 'Failed';
+            $result = unlink($this->location);
+            $outtext = $result ? 'Success' : 'Failed';
             $progressTracker(Formatter::formatSentence($intext, $outtext));
+            return $result;
         }
 
         public function getProject(): ProjectBuilder

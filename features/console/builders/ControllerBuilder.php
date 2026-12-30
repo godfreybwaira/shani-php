@@ -59,11 +59,14 @@ namespace features\console\builders {
         public function delete(\Closure $progressTracker): bool
         {
             if (!$this->exists()) {
-                throw new RuntimeException('Controller "' . $this->controllerName . '" does not exists.');
+                $progressTracker(Formatter::formatSentence('Controller "' . $this->controllerName . '" does not exists.', 'Failed'));
+                return false;
             }
+            $result = unlink($this->location) !== false;
+            $outtext = $result ? 'Success' : 'Failed';
             $intext = 'Deleting controller: ' . $this->controllerName;
-            $outtext = unlink($this->location) !== false ? 'Success' : 'Failed';
             $progressTracker(Formatter::formatSentence($intext, $outtext));
+            return $result;
         }
 
         public function exists(): bool

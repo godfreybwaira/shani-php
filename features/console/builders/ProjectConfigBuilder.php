@@ -51,10 +51,11 @@ namespace features\console\builders {
         public function delete(\Closure $progressTracker): bool
         {
             if (!$this->exists()) {
-                throw new \RuntimeException('Configuration file "' . $this->getName() . '" does not exists.');
+                $progressTracker(Formatter::formatSentence('Configuration file "' . $this->getName() . '" does not exists.', 'Failed'));
+                return false;
             }
             $result = unlink($this->location);
-            $intext = 'Deleting configuration file "' . $this->getName() . '"';
+            $intext = 'Deleting configuration:' . $this->getName();
             $progressTracker(Formatter::formatSentence($intext, $result ? 'Success' : 'Failed'));
             return $result;
         }

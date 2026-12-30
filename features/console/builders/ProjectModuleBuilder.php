@@ -69,7 +69,8 @@ namespace features\console\builders {
         public function delete(\Closure $progressTracker): bool
         {
             if (!$this->exists()) {
-                throw new \RuntimeException('Module "' . $this->moduleName->originalValue . '" does not exists.');
+                $progressTracker(Formatter::formatSentence('Module "' . $this->moduleName->originalValue . '" does not exists.', 'Failed'));
+                return false;
             }
             foreach ($this->controllers as $controller) {
                 $controller->delete($progressTracker);
@@ -77,9 +78,11 @@ namespace features\console\builders {
             $this->service->delete($progressTracker);
             $this->entity->delete($progressTracker);
             ///////////////////
-            $intext = 'Deleting module "' . $this->moduleName->originalValue . '"';
-            $outtext = Directory::delete($this->location) ? 'Success' : 'Failed';
+            $intext = 'Deleting module: ' . $this->moduleName->originalValue;
+            $result = Directory::delete($this->location);
+            $outtext = $result ? 'Success' : 'Failed';
             $progressTracker(Formatter::formatSentence($intext, $outtext));
+            return $result;
         }
 
         public function getRoutes(): \Generator

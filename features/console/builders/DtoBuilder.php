@@ -62,11 +62,12 @@ namespace features\console\builders {
         public function delete(\Closure $progressTracker): bool
         {
             if (!$this->exists()) {
-                throw new \RuntimeException('DTO class "' . $this->dtoName . '" does not exists.');
+                $progressTracker(Formatter::formatSentence('DTO "' . $this->dtoName . '" does not exists.', 'Failed'));
+                return false;
             }
-            $result = Directory::delete($this->location);
+            $result = unlink($this->location) !== false;
             $outtext = $result ? 'Success' : 'Failed';
-            $progressTracker(Formatter::formatSentence('Deleting DTO class: ' . $this->dtoName, $outtext));
+            $progressTracker(Formatter::formatSentence('Deleting DTO: ' . $this->dtoName, $outtext));
             return $result;
         }
 

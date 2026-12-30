@@ -54,10 +54,11 @@ namespace features\console\builders {
         public function delete(\Closure $progressTracker): bool
         {
             if (!$this->exists()) {
-                throw new \RuntimeException('Class file "' . $this->getName() . '" does not exists');
+                $progressTracker(Formatter::formatSentence('Class file "' . $this->getName() . '" does not exists', 'Failed'));
+                return false;
             }
             $result = unlink($this->location);
-            $intext = 'Deleting class file "' . $this->getName() . '"';
+            $intext = 'Deleting class file: ' . $this->getName();
             $progressTracker(Formatter::formatSentence($intext, $result ? 'Success' : 'Failed'));
             return $result;
         }

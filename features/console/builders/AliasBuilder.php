@@ -73,27 +73,20 @@ namespace features\console\builders {
 
         public function delete(\Closure $progressTracker): bool
         {
-            if ($this->exists()) {
-                throw new \RuntimeException('Alias "' . $this->aliasName . '" does not exists.');
+            if (!$this->exists()) {
+                $progressTracker(Formatter::formatSentence('Alias "' . $this->aliasName . '" does not exists.', 'Failed'));
+                return false;
             }
-            $intext = 'Deleting alias "' . $this->aliasName . '"';
-            $outtext = unlink($this->location) ? 'Success' : 'Failed';
+            $intext = 'Deleting alias: ' . $this->aliasName;
+            $result = unlink($this->location);
+            $outtext = $result ? 'Success' : 'Failed';
             $progressTracker(Formatter::formatSentence($intext, $outtext));
+            return $result;
         }
 
         public function getProject(): ProjectBuilder
         {
             return $this->vhost->getProject();
-        }
-
-        public static function getAll(): \Generator
-        {
-            $files = glob(Framework::DIR_HOSTS . '/*' . AliasBuilder::SUFFIX);
-            foreach ($files as $file) {
-                if (file_get_contents($file) === $this->hostName) {
-                    yield new AliasBuilder($this, basename($file, AliasBuilder::SUFFIX));
-                }
-            }
         }
     }
 
