@@ -51,7 +51,7 @@ namespace features\console\commands\alias {
          */
         public function execute(): void
         {
-            $alias = AliasBuilder::fromAliasName($this->aliasName);
+            $alias = AliasBuilder::fromName($this->aliasName);
             $alias->delete(fn($s) => $this->registry->addResult($s));
         }
 

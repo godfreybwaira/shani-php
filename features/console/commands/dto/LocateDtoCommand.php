@@ -15,8 +15,9 @@
 namespace features\console\commands\dto {
 
     use features\console\builders\DtoBuilder;
-    use features\console\builders\EntityBuilder;
-    use features\console\builders\ModuleBuilder;
+    use features\console\builders\ProjectBuilder;
+    use features\console\builders\ProjectModuleBuilder;
+    use features\console\builders\ProjectVersionBuilder;
     use features\console\CommandContract;
     use features\console\CommandRegistry;
     use features\console\helpers\ModuleName;
@@ -48,6 +49,13 @@ namespace features\console\commands\dto {
         private readonly string $projectName;
 
         /**
+         * The name of the DTO to be created.
+         *
+         * @var string
+         */
+        private readonly string $dtoName;
+
+        /**
          * Initializes the command with its registry and metadata.
          *
          * @param CommandRegistry $registry The command registry instance.
@@ -74,8 +82,10 @@ namespace features\console\commands\dto {
          */
         public function execute(): void
         {
-            $module = ModuleBuilder::fromModuleName($this->moduleName, $this->projectName, $this->versionNumber);
-            $dto = new DtoBuilder(new EntityBuilder($module));
+            $project = ProjectBuilder::fromName($this->projectName);
+            $version = new ProjectVersionBuilder($project, $this->versionNumber);
+            $module = new ProjectModuleBuilder($version, $this->moduleName);
+            $dto = new DtoBuilder($module, $this->dtoName);
             $dto->locate();
         }
 
@@ -100,17 +110,20 @@ namespace features\console\commands\dto {
                 $this->projectName = $selector->selectProject();
                 $this->versionNumber = $selector->selectProjectVersion();
                 $this->moduleName = $selector->selectModule();
+                $this->dtoName = $selector->selectDto();
             } else {
                 $values = explode(self::SEPARATOR, $args[0]);
-                if (count($values) < 3) {
-                    throw new \ArgumentCountError('At least three arguments are required.');
+                if (count($values) < 4) {
+                    throw new \ArgumentCountError('At least four arguments are required.');
                 }
                 $this->projectName = ResourceName::create($values[0])->shortName;
                 $this->versionNumber = ResourceName::create($values[1])->shortName;
                 $this->moduleName = ModuleName::create($values[2]);
+                $this->dtoName = ResourceName::create($values[3])->longName;
             }
             $parameters = $this->projectName . self::SEPARATOR . $this->versionNumber;
-            return $parameters . self::SEPARATOR . $this->moduleName->originalValue;
+            $parameters .= self::SEPARATOR . $this->moduleName->originalValue;
+            return $parameters . self::SEPARATOR . $this->dtoName;
         }
     }
 

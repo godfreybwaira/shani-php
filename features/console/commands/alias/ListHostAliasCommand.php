@@ -16,7 +16,7 @@
 
 namespace features\console\commands\alias {
 
-    use features\console\builders\AliasBuilder;
+    use features\console\builders\VirtualHostBuilder;
     use features\console\CommandContract;
     use features\console\CommandRegistry;
     use features\console\helpers\Formatter;
@@ -62,15 +62,16 @@ namespace features\console\commands\alias {
          */
         public function execute(): void
         {
-            $aliases = AliasBuilder::getAllByHostName($this->hostName);
+            $vhost = VirtualHostBuilder::fromName($this->hostName);
+            $aliases = $vhost->getAliases();
             if (!$aliases->valid()) {
                 throw new \InvalidArgumentException('No alias found for host "' . $this->hostName . '"');
             }
 
             $this->registry->addResult(Formatter::formatSentence('#. ALIAS', 'HOST', separator: ' '));
             foreach ($aliases as $idx => $alias) {
-                $message = ($idx + 1) . '. ' . $alias->aliasName;
-                $this->registry->addResult(Formatter::formatSentence($message, $alias->vhost->metadata->hostName));
+                $message = ($idx + 1) . '. ' . $alias->getName();
+                $this->registry->addResult(Formatter::formatSentence($message, $this->hostName));
             }
         }
 

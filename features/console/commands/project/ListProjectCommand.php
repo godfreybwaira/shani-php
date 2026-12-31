@@ -13,7 +13,7 @@
 
 namespace features\console\commands\project {
 
-    use features\console\builders\MyProjectBuilder;
+    use features\console\builders\ProjectBuilder;
     use features\console\CommandContract;
     use features\console\CommandRegistry;
     use features\console\helpers\Formatter;
@@ -41,11 +41,11 @@ namespace features\console\commands\project {
          */
         public function execute(): void
         {
-            $projects = MyProjectBuilder::getAll();
-            $this->registry->addResult(Formatter::formatSentence('#. PROJECT[ HOST ]', 'STATUS', separator: ' '));
+            $projects = ProjectBuilder::getAll();
+            $this->registry->addResult(Formatter::formatSentence('#. PROJECT [ HOST ]', 'STATUS', separator: ' '));
             foreach ($projects as $key => $project) {
-                $status = $project->metadata->hostExists() ? 'OK' : 'No Host';
-                $message = ($key + 1) . '. ' . $project->metadata->projectName . '[ ' . $project->metadata->hostName . ' ]';
+                $status = $project->getVirtualHost()->exists() ? 'OK' : 'No Host';
+                $message = ($key + 1) . '. ' . $project->getName() . ' [ ' . $project->getHostName() . ' ]';
                 $this->registry->addResult(Formatter::formatSentence($message, $status));
             }
         }

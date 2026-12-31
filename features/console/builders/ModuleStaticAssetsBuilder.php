@@ -11,6 +11,7 @@ namespace features\console\builders {
 
     use features\console\CommandContract;
     use features\console\helpers\Formatter;
+    use features\console\printer\ConsoleIO;
     use features\storage\LocalStorage;
     use shani\launcher\Framework;
 
@@ -84,6 +85,13 @@ namespace features\console\builders {
         public function getProject(): ProjectBuilder
         {
             return $this->module->getProject();
+        }
+
+        public function locate(): void
+        {
+            if ($this->exists()) {
+                ConsoleIO::output($this->location);
+            }
         }
     }
 

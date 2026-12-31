@@ -101,8 +101,6 @@ namespace features\console {
             yield new commands\vhost\ListVhostCommand($this);
             yield new commands\vhost\RenameVhostCommand($this);
             yield new commands\vhost\LocateVhostCommand($this);
-            yield new commands\vhost\CreateVhostCommand($this);
-            yield new commands\vhost\DeleteVhostCommand($this);
 //
 //            // Alias
             yield new commands\alias\CreateAliasCommand($this);

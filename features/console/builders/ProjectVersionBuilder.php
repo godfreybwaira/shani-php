@@ -10,8 +10,10 @@
 namespace features\console\builders {
 
     use features\console\CommandContract;
+    use features\console\commands\CustomCommandsInterface;
     use features\console\helpers\Formatter;
     use features\console\helpers\ModuleName;
+    use features\console\printer\ConsoleIO;
     use features\storage\LocalStorage;
     use features\utils\Directory;
 
@@ -74,12 +76,11 @@ namespace features\console\builders {
             return $this->settings;
         }
 
-        private function registerViersion(): void
+        private function register(\Closure $progressTracker): void
         {
             if ($this->config->exists()) {
-                throw new RuntimeException('Project version "' . $this->getName() . '" already registered.');
+                throw new \RuntimeException('Project version "' . $this->getName() . '" already registered.');
             }
-
             $versionTemplate = file_get_contents(CommandContract::ASSETS . '/version.yml');
             $search = ['{version_number}', '{version_name}', '{config_file}'];
             $replace = [$this->versionNumber, $this->versionNumber, $this->config->getName()];
@@ -91,8 +92,9 @@ namespace features\console\builders {
             $hostContent = str_replace($placeholder, $versionContent . PHP_EOL . $placeholder, $hostTemplate);
 
             if (file_put_contents($hostFile, $hostContent) === false) {
-                throw new RuntimeException('Project version "' . $this->versionNumber . '" could not be created.');
+                throw new \RuntimeException('Project version "' . $this->versionNumber . '" could not be created.');
             }
+            $this->config->build($progressTracker);
         }
 
         public function build(\Closure $progressTracker): void
@@ -104,9 +106,8 @@ namespace features\console\builders {
             $intext = 'Creating Project version: ' . $this->versionNumber;
             $progressTracker(Formatter::formatSentence($intext, $resultText));
             ////////////////////
-            $this->registerViersion();
+            $this->register($progressTracker);
             $this->command->build($progressTracker);
-            $this->config->build($progressTracker);
             $this->middleware->build($progressTracker);
             $this->settings->build($progressTracker);
             $this->module->build($progressTracker);
@@ -169,10 +170,59 @@ namespace features\console\builders {
 
         public function getModules(): \Generator
         {
-            $modules = array_diff(scandir($this->location), ['.', '..']);
+            $modules = array_diff(scandir($this->module->getDirectory()), ['.', '..']);
             foreach ($modules as $moduleName) {
                 yield new ProjectModuleBuilder($this, ModuleName::create($moduleName));
             }
+        }
+
+        public function locate(): void
+        {
+            if ($this->exists()) {
+                ConsoleIO::output($this->location);
+            }
+        }
+
+        public function stop(\Closure $progressTracker): void
+        {
+            $resultText = $this->changeStatus(false) ? 'Success' : 'Failed';
+            $intext = 'Stopping the application version: ' . $this->versionNumber;
+            $progressTracker(Formatter::formatSentence($intext, $resultText));
+        }
+
+        public function start(\Closure $progressTracker): void
+        {
+            $resultText = $this->changeStatus(true) ? 'Success' : 'Failed';
+            $intext = 'Starting the application version: ' . $this->versionNumber;
+            $progressTracker(Formatter::formatSentence($intext, $resultText));
+        }
+
+        private function changeStatus(bool $running): bool
+        {
+            $newStatus = $running ? 'true' : 'false';
+            $oldStatus = $running ? 'false' : 'true';
+            $oldContent = file_get_contents($this->config->getLocation());
+            $newContent = str_replace('running: ' . $oldStatus, 'running: ' . $newStatus, $oldContent);
+            return file_put_contents($this->config->getLocation(), $newContent) !== false;
+        }
+
+        public function callUserCommand(string $label, array $args): bool
+        {
+            $command = new CustomCommandBuilder($this);
+            if (!$command->exists()) {
+                throw new \RuntimeException('Could not call a custom command because the configuration file could not be found.');
+            }
+            $host = $this->project->getVirtualHost();
+            $filePath = $host->getConfigurations()->getConfigFileName($this->versionNumber);
+            $config = yaml_parse_file($host->getDirectory() . DIRECTORY_SEPARATOR . $filePath);
+            if (empty($config['custom_command'])) {
+                throw new \RuntimeException('Your project version does not support custom command.');
+            }
+            $cmd = new $config['custom_command']();
+            if ($cmd instanceof CustomCommandsInterface) {
+                return $cmd->callCommand($label, ...$args);
+            }
+            throw new \RuntimeException($config['custom_command'] . ' must implements ' . CustomCommandsInterface::class);
         }
     }
 

@@ -13,7 +13,9 @@
 
 namespace features\console\commands\service {
 
-    use features\console\builders\ModuleBuilder;
+    use features\console\builders\ProjectBuilder;
+    use features\console\builders\ProjectModuleBuilder;
+    use features\console\builders\ProjectVersionBuilder;
     use features\console\builders\ServiceBuilder;
     use features\console\CommandContract;
     use features\console\CommandRegistry;
@@ -39,6 +41,13 @@ namespace features\console\commands\service {
         private readonly string $versionNumber;
 
         /**
+         * Module service class.
+         *
+         * @var string
+         */
+        private readonly string $serviceName;
+
+        /**
          * The module name within the project version.
          *
          * @var ModuleName
@@ -55,8 +64,8 @@ namespace features\console\commands\service {
             parent::__construct(
                     $registry,
                     'locate:service',
-                    'project_name@version_number@module_name',
-                    'Show the full path to an existing project services',
+                    'project_name@version_number@module_name[@service_name]',
+                    'Show the full path to an existing project services. If no service class provided module name will be used instead.',
                     'blog@v1@posts'
             );
         }
@@ -71,8 +80,10 @@ namespace features\console\commands\service {
          */
         public function execute(): void
         {
-            $module = ModuleBuilder::fromModuleName($this->moduleName, $this->projectName, $this->versionNumber);
-            $service = new ServiceBuilder($module);
+            $project = ProjectBuilder::fromName($this->projectName);
+            $version = new ProjectVersionBuilder($project, $this->versionNumber);
+            $module = new ProjectModuleBuilder($version, $this->moduleName);
+            $service = new ServiceBuilder($module, $this->serviceName);
             $service->locate();
         }
 
@@ -97,6 +108,7 @@ namespace features\console\commands\service {
                 $this->projectName = $selector->selectProject();
                 $this->versionNumber = $selector->selectProjectVersion();
                 $this->moduleName = $selector->selectModule();
+                $this->serviceName = $selector->selectServiceClass();
             } else {
                 $values = explode(self::SEPARATOR, $args[0]);
                 if (count($values) < 3) {
@@ -105,9 +117,11 @@ namespace features\console\commands\service {
                 $this->projectName = ResourceName::create($values[0])->shortName;
                 $this->versionNumber = ResourceName::create($values[1])->shortName;
                 $this->moduleName = ModuleName::create($values[2]);
+                $this->serviceName = ResourceName::create($values[3] ?? $this->moduleName->className)->longName;
             }
             $parameters = $this->projectName . self::SEPARATOR . $this->versionNumber;
-            return $parameters . self::SEPARATOR . $this->moduleName->originalValue;
+            $parameters .= self::SEPARATOR . $this->moduleName->originalValue;
+            return $parameters . self::SEPARATOR . $this->serviceName;
         }
     }
 

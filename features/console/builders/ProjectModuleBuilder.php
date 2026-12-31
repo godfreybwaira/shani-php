@@ -13,7 +13,7 @@ namespace features\console\builders {
     use features\console\helpers\ControllerName;
     use features\console\helpers\Formatter;
     use features\console\helpers\ModuleName;
-    use features\console\helpers\ResourceName;
+    use features\console\printer\ConsoleIO;
     use features\documentation\scanners\Modules;
     use features\storage\LocalStorage;
     use features\utils\Directory;
@@ -96,7 +96,7 @@ namespace features\console\builders {
             foreach ($classLists as $controller) {
                 $endpoints = $controller->getEndpoints();
                 foreach ($endpoints as $endpoint) {
-                    yield $host . $endpoint->target;
+                    yield $host . $endpoint->getTarget() => strtoupper($controller->getRequestMethod());
                 }
             }
         }
@@ -175,15 +175,15 @@ namespace features\console\builders {
         {
             $controllers = array_diff(scandir($this->getControllerDirectory()), ['.', '..']);
             foreach ($controllers as $name) {
-                yield new ControllerBuilder($this, ControllerName::create($name)->requestMethod);
+                yield new ControllerBuilder($this, ControllerName::create(basename($name, '.php'))->requestMethod);
             }
         }
 
         public function getServices(): \Generator
         {
-            $controllers = array_diff(scandir($this->getServiceDirectory()), ['.', '..']);
-            foreach ($controllers as $name) {
-                yield new ControllerBuilder($this, ControllerName::create($name)->requestMethod);
+            $services = array_diff(scandir($this->getServiceDirectory()), ['.', '..']);
+            foreach ($services as $name) {
+                yield new ServiceBuilder($this, basename($name, '.php'));
             }
         }
 
@@ -191,7 +191,7 @@ namespace features\console\builders {
         {
             $entities = array_diff(scandir($this->getEntityDirectory()), ['.', '..']);
             foreach ($entities as $name) {
-                yield new EntityBuilder($this, ResourceName::create($name, EntityBuilder::SUFFIX)->shortName);
+                yield new EntityBuilder($this, basename($name, '.php'));
             }
         }
 
@@ -199,8 +199,20 @@ namespace features\console\builders {
         {
             $dtos = array_diff(scandir($this->getDtoDirectory()), ['.', '..']);
             foreach ($dtos as $name) {
-                yield new DtoBuilder($this, ResourceName::create($name, DtoBuilder::SUFFIX)->shortName);
+                yield new DtoBuilder($this, basename($name, '.php'));
             }
+        }
+
+        public function locate(): void
+        {
+            if ($this->exists()) {
+                ConsoleIO::output($this->location);
+            }
+        }
+
+        public function getDirectory(): string
+        {
+            return $this->directory;
         }
     }
 

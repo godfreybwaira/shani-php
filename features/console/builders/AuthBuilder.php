@@ -9,8 +9,12 @@
 
 namespace features\console\builders {
 
+    use features\console\CommandContract;
     use features\console\helpers\AuthType;
     use features\console\helpers\Formatter;
+    use features\console\printer\ConsoleIO;
+    use features\storage\LocalStorage;
+    use shani\launcher\Framework;
 
     final class AuthBuilder implements LightBuilderInterface
     {
@@ -41,7 +45,7 @@ namespace features\console\builders {
                 if ($path === null) {
                     throw new \RuntimeException('Authentication type "' . $this->type->value . '" could not be created. Check if it exists.');
                 }
-                $progressTracker(Formatter::formatSentence('Creating class "' . $path . '"', 'Success'));
+                $progressTracker(Formatter::formatSentence('Creating class "' . basename($path) . '"', 'Success'));
             }
         }
 
@@ -55,7 +59,7 @@ namespace features\console\builders {
                 if ($path === null) {
                     $progressTracker(Formatter::formatSentence('Creating Authentication type "' . $type->value . '"', 'Failed'));
                 } else {
-                    $progressTracker(Formatter::formatSentence('Creating class "' . $path . '"', 'Success'));
+                    $progressTracker(Formatter::formatSentence('Creating class "' . basename($path) . '"', 'Success'));
                 }
             }, AuthType::cases());
         }
@@ -120,6 +124,13 @@ namespace features\console\builders {
         public function getProject(): ProjectBuilder
         {
             return $this->version->getProject();
+        }
+
+        public function locate(): void
+        {
+            if ($this->exists()) {
+                ConsoleIO::output($this->location);
+            }
         }
     }
 

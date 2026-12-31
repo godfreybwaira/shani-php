@@ -11,8 +11,8 @@ namespace features\console\builders {
 
     use features\console\CommandContract;
     use features\console\helpers\Formatter;
+    use features\console\printer\ConsoleIO;
     use features\storage\LocalStorage;
-    use features\utils\Directory;
 
     final class CustomCommandBuilder implements LightBuilderInterface
     {
@@ -90,6 +90,13 @@ namespace features\console\builders {
         public function getDirectory(): string
         {
             return $this->directory;
+        }
+
+        public function locate(): void
+        {
+            if ($this->exists()) {
+                ConsoleIO::output($this->location);
+            }
         }
     }
 

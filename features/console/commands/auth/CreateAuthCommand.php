@@ -10,6 +10,7 @@
 namespace features\console\commands\auth {
 
     use features\console\builders\AuthBuilder;
+    use features\console\builders\ProjectBuilder;
     use features\console\builders\ProjectVersionBuilder;
     use features\console\CommandContract;
     use features\console\CommandRegistry;
@@ -63,7 +64,8 @@ namespace features\console\commands\auth {
             if ($authType === null) {
                 throw new \RuntimeException('Supported authentication type are: ' . implode(',', array_map(fn(AuthType $type) => $type->value, AuthType::cases())));
             }
-            $version = ProjectVersionBuilder::fromProjectName($this->projectName, $this->versionNumber);
+            $project = ProjectBuilder::fromName($this->projectName);
+            $version = new ProjectVersionBuilder($project, $this->versionNumber);
             $builder = new AuthBuilder($version, $authType);
             $builder->build(fn($s) => $this->registry->addResult($s));
         }

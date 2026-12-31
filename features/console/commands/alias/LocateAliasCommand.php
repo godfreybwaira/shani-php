@@ -56,8 +56,12 @@ namespace features\console\commands\alias {
          */
         public function execute(): void
         {
-            $alias = AliasBuilder::fromAliasName($this->aliasName);
-            $alias->locate();
+            try {
+                $alias = AliasBuilder::fromName($this->aliasName);
+                $alias->locate();
+            } catch (\Throwable $e) {
+
+            }
         }
 
         /**

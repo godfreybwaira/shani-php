@@ -15,7 +15,9 @@
 namespace features\console\commands\controller {
 
     use features\console\builders\ControllerBuilder;
-    use features\console\builders\ModuleBuilder;
+    use features\console\builders\ProjectBuilder;
+    use features\console\builders\ProjectModuleBuilder;
+    use features\console\builders\ProjectVersionBuilder;
     use features\console\CommandContract;
     use features\console\CommandRegistry;
     use features\console\helpers\ModuleName;
@@ -70,10 +72,8 @@ namespace features\console\commands\controller {
                     $registry,
                     'create:controller',
                     'project_name@version_number@module_name[@request_methods]',
-                    'Create a new project controller, its associated service, dto,'
-                    . 'entity, view and language file. If the controller exists it skipped.'
-                    . 'You can choose more than one request method by separating them with a comma.'
-                    . 'Default methods are GET, POST, DELETE, and PUT if none is specified.',
+                    'Create a new project controller. It is skipped if exists.'
+                    . 'You can optionally choose more than one request method by separating them with a comma.',
                     'blog@v1@posts@get,patch,delete'
             );
         }
@@ -89,7 +89,9 @@ namespace features\console\commands\controller {
          */
         public function execute(): void
         {
-            $module = ModuleBuilder::fromModuleName($this->moduleName, $this->projectName, $this->versionNumber);
+            $project = ProjectBuilder::fromName($this->projectName);
+            $version = new ProjectVersionBuilder($project, $this->versionNumber);
+            $module = new ProjectModuleBuilder($version, $this->moduleName);
             foreach ($this->requestMethods as $method) {
                 $controller = new ControllerBuilder($module, $method);
                 $controller->build(fn($s) => $this->registry->addResult($s));
@@ -142,7 +144,7 @@ namespace features\console\commands\controller {
             }
             $this->requestMethods = self::deserializeRequestMethods($methods);
             $parameters = $this->projectName . self::SEPARATOR . $this->versionNumber;
-            $parameters .= self::SEPARATOR . $this->moduleName->className . self::SEPARATOR;
+            $parameters .= self::SEPARATOR . $this->moduleName->originalValue . self::SEPARATOR;
             return $parameters . implode(',', $this->requestMethods);
         }
     }

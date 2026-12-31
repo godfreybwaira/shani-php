@@ -68,12 +68,13 @@ namespace features\console\commands\module {
             $version = new ProjectVersionBuilder($project, $this->versionNumber);
             $modules = $version->getModules();
 
-            if (!$modules->exists()) {
+            if (!$modules->valid()) {
                 throw new \InvalidArgumentException('No module found for version "' . $this->versionNumber . '"');
             }
 
+            $this->registry->addResult(Formatter::formatSentence('#. MODULE', 'LOCATION'));
             foreach ($modules as $key => $module) {
-                $this->registry->addResult(Formatter::formatSentence($key + 1, $module->getModuleName()->directoryName));
+                $this->registry->addResult(Formatter::formatSentence(($key + 1) . '. ' . $module->getName(), $module->getLocation()));
             }
         }
 

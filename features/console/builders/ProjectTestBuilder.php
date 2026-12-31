@@ -11,7 +11,9 @@ namespace features\console\builders {
 
     use features\console\CommandContract;
     use features\console\helpers\Formatter;
+    use features\console\printer\ConsoleIO;
     use features\storage\LocalStorage;
+    use features\test\TestRunnerInterface;
 
     final class ProjectTestBuilder implements LightBuilderInterface
     {
@@ -84,6 +86,33 @@ namespace features\console\builders {
         public function getProject(): ProjectBuilder
         {
             return $this->version->getProject();
+        }
+
+        public function locate(): void
+        {
+            if ($this->exists()) {
+                ConsoleIO::output($this->location);
+            }
+        }
+
+        public function test(): bool
+        {
+            $builder = $this->version->getConfigBuilder();
+            if (!$builder->exists()) {
+                throw new RuntimeException('Test could not start because Test runner file could not be not found.');
+            }
+            $config = yaml_parse_file($builder->getLocation());
+            if (empty($config['test_class'])) {
+                throw new RuntimeException('Your project version does not support test.');
+            }
+            $test = new $config['test_class']();
+            if ($test instanceof TestRunnerInterface) {
+                $test->beforeTest();
+                $result = $test->runTest();
+                $test->afterTest($result);
+                return $result->getResult();
+            }
+            throw new \RuntimeException($config['test_class'] . ' must implements ' . TestRunnerInterface::class);
         }
     }
 

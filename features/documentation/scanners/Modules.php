@@ -23,23 +23,9 @@ namespace features\documentation\scanners {
         public function __construct(string $moduleName, string $controllerPath)
         {
             $this->moduleName = $moduleName;
-            $reqMethods = array_diff(scandir($controllerPath), ['.', '..']);
-            foreach ($reqMethods as $method) {
-                $path = $controllerPath . '/' . $method;
-                if (is_dir($path)) {
-                    $this->scanControllers($method, $path);
-                }
-            }
-        }
-
-        private function scanControllers(string $reqMethod, string $path): void
-        {
-            $classes = array_diff(scandir($path), ['.', '..']);
-            foreach ($classes as $class) {
-                $classPath = $path . '/' . $class;
-                if (is_file($classPath)) {
-                    $this->classList[] = new Controllers($this->moduleName, $reqMethod, substr($classPath, strlen(SHANI_SERVER_ROOT)));
-                }
+            $controllers = glob($controllerPath . DIRECTORY_SEPARATOR . '*.php');
+            foreach ($controllers as $file) {
+                $this->classList[] = new Controllers($this->moduleName, substr($file, strlen(SHANI_SERVER_ROOT)));
             }
         }
 

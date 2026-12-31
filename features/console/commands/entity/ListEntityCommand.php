@@ -14,7 +14,9 @@
 
 namespace features\console\commands\entity {
 
-    use features\console\builders\ModuleBuilder;
+    use features\console\builders\ProjectBuilder;
+    use features\console\builders\ProjectModuleBuilder;
+    use features\console\builders\ProjectVersionBuilder;
     use features\console\CommandContract;
     use features\console\CommandRegistry;
     use features\console\helpers\Formatter;
@@ -72,12 +74,15 @@ namespace features\console\commands\entity {
          */
         public function execute(): void
         {
-            $module = ModuleBuilder::fromModuleName($this->moduleName, $this->projectName, $this->versionNumber);
+            $project = ProjectBuilder::fromName($this->projectName);
+            $version = new ProjectVersionBuilder($project, $this->versionNumber);
+            $module = new ProjectModuleBuilder($version, $this->moduleName);
             $entities = $module->getEntities();
+            $this->registry->addResult(Formatter::formatSentence('#. ENTITY', 'MODULE', ' '));
 
             foreach ($entities as $key => $entity) {
                 $this->registry->addResult(
-                        Formatter::formatSentence($key + 1, $entity->entityName)
+                        Formatter::formatSentence(($key + 1) . '. ' . $entity->getName(), $module->getName())
                 );
             }
         }

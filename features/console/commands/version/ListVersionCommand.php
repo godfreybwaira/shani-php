@@ -14,7 +14,7 @@
 
 namespace features\console\commands\version {
 
-    use features\console\builders\MyProjectBuilder;
+    use features\console\builders\ProjectBuilder;
     use features\console\CommandContract;
     use features\console\CommandRegistry;
     use features\console\helpers\Formatter;
@@ -58,12 +58,12 @@ namespace features\console\commands\version {
          */
         public function execute(): void
         {
-            $project = MyProjectBuilder::fromName($this->projectName);
+            $project = ProjectBuilder::fromName($this->projectName);
             $versions = $project->getVersions();
-            $this->registry->addResult(Formatter::formatSentence('#. PROJECT[ version ]', 'STATUS', separator: ' '));
+            $this->registry->addResult(Formatter::formatSentence('#. PROJECT [ version ]', 'STATUS', separator: ' '));
             foreach ($versions as $key => $version) {
-                $status = $version->configExists() ? 'OK' : 'No config file';
-                $message = ($key + 1) . '. ' . $this->projectName . '[ ' . $version->versionNumber . ' ]';
+                $status = $version->getConfigBuilder()->exists() ? 'OK' : 'No config file';
+                $message = ($key + 1) . '. ' . $this->projectName . ' [ ' . $version->getName() . ' ]';
                 $this->registry->addResult(Formatter::formatSentence($message, $status));
             }
         }

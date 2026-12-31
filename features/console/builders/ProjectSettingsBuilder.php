@@ -11,6 +11,7 @@ namespace features\console\builders {
 
     use features\console\CommandContract;
     use features\console\helpers\Formatter;
+    use features\console\printer\ConsoleIO;
     use features\storage\LocalStorage;
 
     final class ProjectSettingsBuilder implements LightBuilderInterface
@@ -86,6 +87,13 @@ namespace features\console\builders {
         public function getProject(): ProjectBuilder
         {
             return $this->version->getProject();
+        }
+
+        public function locate(): void
+        {
+            if ($this->exists()) {
+                ConsoleIO::output($this->location);
+            }
         }
     }
 

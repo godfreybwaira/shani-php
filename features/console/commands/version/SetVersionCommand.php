@@ -8,6 +8,7 @@
 
 namespace features\console\commands\version {
 
+    use features\console\builders\ProjectBuilder;
     use features\console\builders\ProjectVersionBuilder;
     use features\console\CommandContract;
     use features\console\CommandRegistry;
@@ -41,9 +42,10 @@ namespace features\console\commands\version {
         {
             parent::__construct(
                     $registry,
-                    'set:version',
+                    'default:version',
                     'project_name@version_number',
-                    'Set the default application version',
+                    'Set the default application version. This version is used '
+                    . 'if the client application does not specify the application version.',
                     'blog@v1'
             );
         }
@@ -57,8 +59,8 @@ namespace features\console\commands\version {
          */
         public function execute(): void
         {
-            $version = ProjectVersionBuilder::fromProjectName($this->projectName, $this->versionNumber);
-            $message = $version->vhost->setDefaultVersion($version->versionNumber);
+            $project = ProjectBuilder::fromName($this->projectName);
+            $message = $project->getVirtualHost()->setDefaultVersion($this->versionNumber);
             $this->registry->addResult($message);
         }
 

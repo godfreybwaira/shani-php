@@ -9,6 +9,7 @@
 
 namespace features\console\commands\misc {
 
+    use features\console\builders\ProjectBuilder;
     use features\console\builders\ProjectVersionBuilder;
     use features\console\CommandContract;
     use features\console\CommandRegistry;
@@ -63,7 +64,8 @@ namespace features\console\commands\misc {
 
         public function execute(): void
         {
-            $version = ProjectVersionBuilder::fromProjectName($this->projectName, $this->versionNumber);
+            $project = ProjectBuilder::fromName($this->projectName);
+            $version = new ProjectVersionBuilder($project, $this->versionNumber);
             if ($version->callUserCommand($this->label, $this->argsList)) {
                 $this->registry->addResult(PrintedText::success('Command completed successfully.'));
             } else {

@@ -4,9 +4,12 @@ namespace features\console {
 
     use features\console\builders\AliasBuilder;
     use features\console\builders\ControllerBuilder;
+    use features\console\builders\DtoBuilder;
+    use features\console\builders\EntityBuilder;
     use features\console\builders\ProjectBuilder;
     use features\console\builders\ProjectModuleBuilder;
     use features\console\builders\ProjectVersionBuilder;
+    use features\console\builders\ServiceBuilder;
     use features\console\builders\VirtualHostBuilder;
     use features\console\helpers\AsymmetricKeyPairType;
     use features\console\helpers\AuthType;
@@ -249,6 +252,45 @@ namespace features\console {
             $version = new ProjectVersionBuilder($project, $this->versionNumber);
             $module = new ProjectModuleBuilder($version, $this->moduleName);
             return self::resourceChooser($module->getControllers(), $required, fn(ControllerBuilder $s) => $s->getName());
+        }
+
+        public function selectEntity(bool $required = true): string
+        {
+            if ($required) {
+                ConsoleIO::output('Select Entity name:');
+            } else {
+                ConsoleIO::output('Select Entity name or press ENTER to skip:');
+            }
+            $project = ProjectBuilder::fromName($this->projectName);
+            $version = new ProjectVersionBuilder($project, $this->versionNumber);
+            $module = new ProjectModuleBuilder($version, $this->moduleName);
+            return self::resourceChooser($module->getEntities(), $required, fn(EntityBuilder $s) => $s->getName());
+        }
+
+        public function selectDto(bool $required = true): ?string
+        {
+            if ($required) {
+                ConsoleIO::output('Select DTO:');
+            } else {
+                ConsoleIO::output('Select DTO or press ENTER to skip:');
+            }
+            $project = ProjectBuilder::fromName($this->projectName);
+            $version = new ProjectVersionBuilder($project, $this->versionNumber);
+            $module = new ProjectModuleBuilder($version, $this->moduleName);
+            return self::resourceChooser($module->getDtos(), $required, fn(DtoBuilder $s) => $s->getName());
+        }
+
+        public function selectServiceClass(bool $required = true): ?string
+        {
+            if ($required) {
+                ConsoleIO::output('Select Service class:');
+            } else {
+                ConsoleIO::output('Select Service class or press ENTER to skip:');
+            }
+            $project = ProjectBuilder::fromName($this->projectName);
+            $version = new ProjectVersionBuilder($project, $this->versionNumber);
+            $module = new ProjectModuleBuilder($version, $this->moduleName);
+            return self::resourceChooser($module->getServices(), $required, fn(ServiceBuilder $s) => $s->getName());
         }
     }
 

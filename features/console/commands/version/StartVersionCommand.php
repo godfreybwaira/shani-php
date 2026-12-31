@@ -8,6 +8,7 @@
 
 namespace features\console\commands\version {
 
+    use features\console\builders\ProjectBuilder;
     use features\console\builders\ProjectVersionBuilder;
     use features\console\CommandContract;
     use features\console\CommandRegistry;
@@ -57,7 +58,8 @@ namespace features\console\commands\version {
          */
         public function execute(): void
         {
-            $version = ProjectVersionBuilder::fromProjectName($this->projectName, $this->versionNumber);
+            $project = ProjectBuilder::fromName($this->projectName);
+            $version = new ProjectVersionBuilder($project, $this->versionNumber);
             $version->start(fn($s) => $this->registry->addResult($s));
         }
 

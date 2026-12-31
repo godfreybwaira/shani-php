@@ -2,7 +2,7 @@
 
 namespace features\console\commands\vhost {
 
-    use features\console\builders\MyVirtualHostBuilder;
+    use features\console\builders\VirtualHostBuilder;
     use features\console\CommandContract;
     use features\console\CommandRegistry;
     use features\console\helpers\HostName;
@@ -61,7 +61,7 @@ namespace features\console\commands\vhost {
          */
         public function execute(): void
         {
-            $vhost = MyVirtualHostBuilder::fromHostname($this->oldName);
+            $vhost = VirtualHostBuilder::fromName($this->oldName);
             $vhost->rename($this->newName, fn($s) => $this->registry->addResult($s));
         }
 

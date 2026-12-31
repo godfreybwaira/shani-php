@@ -15,11 +15,9 @@
 
 namespace features\console\commands\broken {
 
-    use features\console\builders\AliasBuilder;
-    use features\console\builders\MyVirtualHostBuilder;
+    use features\console\builders\VirtualHostBuilder;
     use features\console\CommandContract;
     use features\console\CommandRegistry;
-    use features\console\helpers\Formatter;
     use features\console\helpers\ResourceName;
     use features\console\printer\ConsoleIO;
 
@@ -31,10 +29,10 @@ namespace features\console\commands\broken {
          *
          * @var array<string>
          */
-        private const BROKEN_OBJECTS = ['vhost', 'alias'];
+        private const BROKEN_OBJECTS = ['vhost'];
 
         /**
-         * The type of broken object to delete (either "vhost" or "alias").
+         * The type of broken object to delete ("vhost").
          *
          * @var string
          */
@@ -67,7 +65,6 @@ namespace features\console\commands\broken {
         public function execute(): void
         {
             match ($this->object) {
-                'alias' => $this->deleteAliases(),
                 'vhost' => $this->deleteVhosts(),
             };
         }
@@ -82,27 +79,11 @@ namespace features\console\commands\broken {
          */
         private function deleteVhosts(): void
         {
-            $vhosts = MyVirtualHostBuilder::getAllBroken();
+            $vhosts = VirtualHostBuilder::getAll();
             foreach ($vhosts as $vhost) {
-                $vhost->delete(fn($s) => $this->registry->addResult($s));
-            }
-        }
-
-        /**
-         * Deletes broken aliases.
-         *
-         * Retrieves all broken aliases using {@see AliasBuilder::getAllBroken()}
-         * and deletes them using `unlink()`. Each deletion result is logged in the registry.
-         *
-         * @return void
-         */
-        private function deleteAliases(): void
-        {
-            $aliases = AliasBuilder::getAllBroken();
-            foreach ($aliases as $aliasPath) {
-                $result = unlink($aliasPath) ? 'Success' : 'failed';
-                $message = Formatter::formatSentence('Deleting alias "' . basename($aliasPath, AliasBuilder::SUFFIX) . '"', $result);
-                $this->registry->addResult($message);
+                if (!$vhost->getProject()->exists()) {
+                    $vhost->delete(fn($s) => $this->registry->addResult($s));
+                }
             }
         }
 

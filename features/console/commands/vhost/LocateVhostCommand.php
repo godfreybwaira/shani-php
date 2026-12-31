@@ -2,7 +2,7 @@
 
 namespace features\console\commands\vhost {
 
-    use features\console\builders\MyVirtualHostBuilder;
+    use features\console\builders\VirtualHostBuilder;
     use features\console\CommandContract;
     use features\console\CommandRegistry;
     use features\console\helpers\HostName;
@@ -54,8 +54,12 @@ namespace features\console\commands\vhost {
          */
         public function execute(): void
         {
-            $vhost = MyVirtualHostBuilder::fromHostName($this->hostName);
-            $vhost->locate();
+            try {
+                $vhost = VirtualHostBuilder::fromName($this->hostName);
+                $vhost->locate();
+            } catch (\Throwable $e) {
+
+            }
         }
 
         /**

@@ -13,6 +13,7 @@
 
 namespace features\console\commands\version {
 
+    use features\console\builders\ProjectBuilder;
     use features\console\builders\ProjectVersionBuilder;
     use features\console\CommandContract;
     use features\console\CommandRegistry;
@@ -68,10 +69,10 @@ namespace features\console\commands\version {
          */
         public function execute(): void
         {
-            $version = ProjectVersionBuilder::fromProjectName($this->projectName, $this->versionNumber);
-
+            $project = ProjectBuilder::fromName($this->projectName);
+            $version = new ProjectVersionBuilder($project, $this->versionNumber);
             $message = 'Go to "' . TestResult::REPORTS_STORAGE . '" to view the results.';
-            if (!$version->runTest()) {
+            if (!$version->getTestBuilder()->test()) {
                 throw new \Exception('Test Failed. ' . $message);
             }
 

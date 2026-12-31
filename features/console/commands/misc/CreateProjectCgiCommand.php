@@ -9,6 +9,7 @@
 
 namespace features\console\commands\misc {
 
+    use features\console\builders\CGIBuilder;
     use features\console\builders\ProjectBuilder;
     use features\console\CommandContract;
     use features\console\CommandRegistry;
@@ -35,8 +36,8 @@ namespace features\console\commands\misc {
         #[\Override]
         public function execute(): void
         {
-            $builder = ProjectBuilder::fromName($this->projectName);
-            $builder->copyCGIfiles(fn($s) => $this->registry->addResult($s));
+            $cgi = new CGIBuilder(ProjectBuilder::fromName($this->projectName));
+            $cgi->build(fn($s) => $this->registry->addResult($s));
         }
 
         #[\Override]

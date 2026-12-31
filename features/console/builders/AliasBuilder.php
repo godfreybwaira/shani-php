@@ -10,7 +10,8 @@
 namespace features\console\builders {
 
     use features\console\helpers\Formatter;
-    use features\console\helpers\ResourceName;
+    use features\console\helpers\HostName;
+    use features\console\printer\ConsoleIO;
     use shani\launcher\Framework;
 
     final class AliasBuilder implements LightBuilderInterface
@@ -21,19 +22,46 @@ namespace features\console\builders {
         private readonly string $location;
         private readonly string $aliasName;
         private readonly VirtualHostBuilder $vhost;
-        private readonly ResourceName $resource;
 
         public function __construct(VirtualHostBuilder $vhost, string $aliasName)
         {
             $this->vhost = $vhost;
-            $this->resource = ResourceName::create($aliasName, self::SUFFIX);
-            $this->aliasName = $this->resource->longName;
-            $this->location = Framework::DIR_HOSTS . DIRECTORY_SEPARATOR . $this->aliasName;
+            $this->aliasName = HostName::create($aliasName);
+            $this->location = self::getPath($this->aliasName);
+        }
+
+        public static function fromName(string $aliasName): AliasBuilder
+        {
+            if (self::existsByName($aliasName)) {
+                $filepath = self::getPath($aliasName);
+                $vhost = VirtualHostBuilder::fromName(file_get_contents($filepath));
+                return new AliasBuilder($vhost, $aliasName);
+            }
+            throw new \InvalidArgumentException('Host alias "' . $aliasName . '" does not exists');
         }
 
         public static function existsByName($aliasName): bool
         {
-            return is_file(Framework::DIR_HOSTS . DIRECTORY_SEPARATOR . $aliasName . self::SUFFIX);
+            return is_file(self::getpath($aliasName));
+        }
+
+        private static function getpath($aliasName): string
+        {
+            return Framework::DIR_HOSTS . DIRECTORY_SEPARATOR . $aliasName . self::SUFFIX;
+        }
+
+        public function rename(string $newName, \Closure $progressTracker): void
+        {
+            if (!$this->exists()) {
+                throw new \InvalidArgumentException('Alias "' . $this->aliasName . '" does not exists.');
+            }
+            $newAlias = new AliasBuilder($this->vhost, $newName);
+            if ($newAlias->exists() || VirtualHostBuilder::nameExists($newName)) {
+                throw new \InvalidArgumentException('Name "' . $newName . '" already exists.');
+            }
+            $intext = 'Renaming alias from "' . $this->aliasName . '" to "' . $newAlias->aliasName . '"';
+            $outtext = rename($this->location, $newAlias->getLocation()) ? 'Success' : 'Failed';
+            $progressTracker(Formatter::formatSentence($intext, $outtext));
         }
 
         public function exists(): bool
@@ -63,8 +91,8 @@ namespace features\console\builders {
                 $errorMsg .= $this->vhost->getName() . '" does not exists.';
                 throw new \RuntimeException($errorMsg);
             }
-            if ($this->exists() || VirtualHostBuilder::nameExists($this->resource->shortName)) {
-                throw new \InvalidArgumentException('Name "' . $this->resource->shortName . '" already exists.');
+            if ($this->exists() || VirtualHostBuilder::nameExists($this->aliasName)) {
+                throw new \InvalidArgumentException('Name "' . $this->aliasName . '" already exists.');
             }
             $intext = 'Creating alias "' . $this->aliasName . '"';
             $outtext = file_put_contents($this->location, $this->vhost->getName()) !== false ? 'Success' : 'Failed';
@@ -87,6 +115,13 @@ namespace features\console\builders {
         public function getProject(): ProjectBuilder
         {
             return $this->vhost->getProject();
+        }
+
+        public function locate(): void
+        {
+            if ($this->exists()) {
+                ConsoleIO::output($this->location);
+            }
         }
     }
 

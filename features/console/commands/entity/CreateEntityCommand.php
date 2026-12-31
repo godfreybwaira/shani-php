@@ -15,7 +15,9 @@
 namespace features\console\commands\entity {
 
     use features\console\builders\EntityBuilder;
-    use features\console\builders\ModuleBuilder;
+    use features\console\builders\ProjectBuilder;
+    use features\console\builders\ProjectModuleBuilder;
+    use features\console\builders\ProjectVersionBuilder;
     use features\console\CommandContract;
     use features\console\CommandRegistry;
     use features\console\helpers\ModuleName;
@@ -40,6 +42,13 @@ namespace features\console\commands\entity {
         private readonly string $versionNumber;
 
         /**
+         * Module entity name.
+         *
+         * @var string
+         */
+        private readonly string $entityName;
+
+        /**
          * The module name within the project version.
          *
          * @var ModuleName
@@ -56,8 +65,8 @@ namespace features\console\commands\entity {
             parent::__construct(
                     $registry,
                     'create:entity',
-                    'project_name@version_number@module_name',
-                    'Create a custom entity and its associated DTO',
+                    'project_name@version_number@module_name[@entity_name]',
+                    'Create a custom entity and its associated DTO. If no entity name provided, module name will be used instead.',
                     'blog@v1@posts'
             );
         }
@@ -73,8 +82,10 @@ namespace features\console\commands\entity {
          */
         public function execute(): void
         {
-            $module = ModuleBuilder::fromModuleName($this->moduleName, $this->projectName, $this->versionNumber);
-            $entity = new EntityBuilder($module);
+            $project = ProjectBuilder::fromName($this->projectName);
+            $version = new ProjectVersionBuilder($project, $this->versionNumber);
+            $module = new ProjectModuleBuilder($version, $this->moduleName);
+            $entity = new EntityBuilder($module, $this->entityName);
             $entity->build(fn($s) => $this->registry->addResult($s));
         }
 
@@ -99,6 +110,7 @@ namespace features\console\commands\entity {
                 $this->projectName = $selector->selectProject();
                 $this->versionNumber = $selector->selectProjectVersion();
                 $this->moduleName = $selector->selectModule();
+                $this->entityName = ConsoleIO::read('Enter entity name:', fn(string $s) => strlen(trim($s)) > 0);
             } else {
                 $values = explode(self::SEPARATOR, $args[0]);
                 if (count($values) < 3) {
@@ -107,9 +119,11 @@ namespace features\console\commands\entity {
                 $this->projectName = ResourceName::create($values[0])->shortName;
                 $this->versionNumber = ResourceName::create($values[1])->shortName;
                 $this->moduleName = ModuleName::create($values[2]);
+                $this->entityName = ResourceName::create($values[3] ?? $this->moduleName->className)->longName;
             }
             $parameters = $this->projectName . self::SEPARATOR . $this->versionNumber;
-            return $parameters . self::SEPARATOR . $this->moduleName->originalValue;
+            $parameters .= self::SEPARATOR . $this->moduleName->originalValue;
+            return $parameters . self::SEPARATOR . $this->entityName;
         }
     }
 

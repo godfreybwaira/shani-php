@@ -34,7 +34,7 @@ namespace features\console\commands\project {
             if ($selector->projectName === null) {
                 throw new \RuntimeException('No project was selected.');
             }
-            $this->registry->addResult(Formatter::formatSentence('DESCRIPTION', 'NAME'));
+            $this->registry->addResult(Formatter::formatSentence('DESCRIPTION', 'NAME', ' '));
             $this->registry->addResult(Formatter::formatSentence('Current Project', $selector->projectName));
             $this->registry->addResult(Formatter::formatSentence('Current Project Version', $selector->versionNumber ?? '(Not Available)'));
             $this->registry->addResult(Formatter::formatSentence('Current Project Module', $selector->moduleName->originalValue ?? '(Not Available)'));

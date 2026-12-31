@@ -14,7 +14,9 @@
 
 namespace features\console\commands\dto {
 
-    use features\console\builders\ModuleBuilder;
+    use features\console\builders\ProjectBuilder;
+    use features\console\builders\ProjectModuleBuilder;
+    use features\console\builders\ProjectVersionBuilder;
     use features\console\CommandContract;
     use features\console\CommandRegistry;
     use features\console\helpers\Formatter;
@@ -72,11 +74,16 @@ namespace features\console\commands\dto {
          */
         public function execute(): void
         {
-            $module = ModuleBuilder::fromModuleName($this->moduleName, $this->projectName, $this->versionNumber);
+            $project = ProjectBuilder::fromName($this->projectName);
+            $version = new ProjectVersionBuilder($project, $this->versionNumber);
+            $module = new ProjectModuleBuilder($version, $this->moduleName);
             $dtos = $module->getDtos();
+            $this->registry->addResult(Formatter::formatSentence('#. DTO', 'MODULE', ' '));
 
             foreach ($dtos as $key => $dto) {
-                $this->registry->addResult(Formatter::formatSentence($key + 1, $dto->dtoName));
+                $this->registry->addResult(
+                        Formatter::formatSentence(($key + 1) . '. ' . $dto->getName(), $module->getName())
+                );
             }
         }
 

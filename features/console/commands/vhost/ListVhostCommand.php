@@ -13,7 +13,7 @@
 
 namespace features\console\commands\vhost {
 
-    use features\console\builders\MyVirtualHostBuilder;
+    use features\console\builders\VirtualHostBuilder;
     use features\console\CommandContract;
     use features\console\CommandRegistry;
     use features\console\helpers\Formatter;
@@ -61,15 +61,14 @@ namespace features\console\commands\vhost {
          */
         public function execute(): void
         {
-            $hosts = MyVirtualHostBuilder::getAll();
+            $hosts = VirtualHostBuilder::getAll();
             $this->registry->addResult(
-                    Formatter::formatSentence('#. HOST[ PROJECT ]', 'STATUS', separator: ' ')
+                    Formatter::formatSentence('#. HOST', 'PROJECT', separator: ' ')
             );
 
             foreach ($hosts as $key => $host) {
-                $status = $host->metadata->projectExists() ? 'OK' : 'No Project';
-                $message = ($key + 1) . '. ' . $host->metadata->hostName . '[ ' . $host->metadata->projectName . ' ]';
-                $this->registry->addResult(Formatter::formatSentence($message, $status));
+                $message = ($key + 1) . '. ' . $host->getName();
+                $this->registry->addResult(Formatter::formatSentence($message, $host->getProject()->getName()));
             }
         }
 

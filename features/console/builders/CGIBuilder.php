@@ -11,6 +11,7 @@ namespace features\console\builders {
 
     use features\console\CommandContract;
     use features\console\helpers\Formatter;
+    use features\console\printer\ConsoleIO;
     use features\utils\Directory;
     use shani\launcher\Framework;
     use shani\utils\VirtualHostMapper;
@@ -21,10 +22,12 @@ namespace features\console\builders {
         public const DEFAULT_NAME = '.cgi';
 
         private readonly ProjectBuilder $project;
+        private readonly string $location;
 
         public function __construct(ProjectBuilder $project)
         {
             $this->project = $project;
+            $this->location = $project->getLocation() . DIRECTORY_SEPARATOR . self::DEFAULT_NAME;
         }
 
         private function cleanApacheFiles(VirtualHostMapper $mapper): string
@@ -43,7 +46,7 @@ namespace features\console\builders {
                 $mapper->publicBucket
             ];
             ///////////////////////////////////////////
-            $apachePath = $this->getLocation() . '/apache/apache.conf';
+            $apachePath = $this->location . '/apache/apache.conf';
             $content = str_replace($search, $replace, file_get_contents($apachePath));
             ///////////////////////////////////////////
             $outtext = file_put_contents($apachePath, $content) !== false ? 'Success' : 'Failed';
@@ -53,9 +56,8 @@ namespace features\console\builders {
         private function cleanNginxFiles(VirtualHostMapper $mapper): string
         {
             $domainName = $this->project->getHostName();
-            $destination = $this->getLocation();
-            $cgiDir = basename($destination) . '/nginx';
-            $path = dirname($destination) . DIRECTORY_SEPARATOR . $cgiDir;
+            $cgiDir = basename($this->location) . '/nginx';
+            $path = dirname($this->location) . DIRECTORY_SEPARATOR . $cgiDir;
             $nginxFile = $path . '/nginx.conf';
             $customFile = $path . '/custom.conf';
             $appDirpath = substr($this->project->getLocation(), strlen(dirname(SHANI_SERVER_ROOT)) + 1);
@@ -82,8 +84,11 @@ namespace features\console\builders {
 
         public function build(\Closure $progressTracker): void
         {
+            if ($this->exists()) {
+                throw new \RuntimeException('CGI configurations already exists.');
+            }
             $source = CommandContract::ASSETS . '/cgi';
-            if (Directory::copy($source, $this->getLocation())) {
+            if (Directory::copy($source, $this->location)) {
                 $mapper = $this->project->getVirtualHost()->getConfigurations();
                 $progressTracker($this->cleanApacheFiles($mapper));
                 $progressTracker($this->cleanNginxFiles($mapper));
@@ -92,7 +97,7 @@ namespace features\console\builders {
 
         public function exists(): bool
         {
-            return is_dir($this->getLocation());
+            return is_dir($this->location);
         }
 
         public function getLocation(): string
@@ -107,7 +112,7 @@ namespace features\console\builders {
 
         public function delete(\Closure $progressTracker): bool
         {
-            $result = Directory::delete($this->getLocation()) ? 'Success' : 'Failed';
+            $result = Directory::delete($this->location) ? 'Success' : 'Failed';
             $resultText = $result ? 'Success' : 'Failed';
             $texts = Formatter::formatSentence('Delete cgi folder: ' . $this->getName(), $resultText);
             $progressTracker($texts);
@@ -117,6 +122,13 @@ namespace features\console\builders {
         public function getProject(): ProjectBuilder
         {
             return $this->project;
+        }
+
+        public function locate(): void
+        {
+            if ($this->exists()) {
+                ConsoleIO::output($this->location);
+            }
         }
     }
 

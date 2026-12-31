@@ -16,7 +16,7 @@
 namespace features\console\commands\broken {
 
     use features\console\builders\AliasBuilder;
-    use features\console\builders\MyVirtualHostBuilder;
+    use features\console\builders\VirtualHostBuilder;
     use features\console\CommandContract;
     use features\console\CommandRegistry;
     use features\console\helpers\Formatter;
@@ -50,32 +50,6 @@ namespace features\console\commands\broken {
         public function execute(): void
         {
             $this->brokenVhosts();
-            $this->registry->addResult(PHP_EOL);
-            $this->brokenAliases();
-        }
-
-        /**
-         * Lists broken aliases.
-         *
-         * Retrieves all broken aliases using {@see AliasBuilder::getAllBroken()}
-         * and formats them for display. If none are found, displays "(Empty)".
-         *
-         * @return void
-         */
-        private function brokenAliases(): void
-        {
-            $this->registry->addResult(Formatter::placeLeft('ALIASES', true));
-            $aliases = AliasBuilder::getAllBroken();
-            $index = 1;
-
-            foreach ($aliases as $aliasPath) {
-                $message = ($index++) . '. ' . basename($aliasPath, AliasBuilder::SUFFIX);
-                $this->registry->addResult(Formatter::formatSentence($message, 'Broken'));
-            }
-
-            if ($index === 1) {
-                $this->registry->addResult('(Empty)');
-            }
         }
 
         /**
@@ -89,14 +63,15 @@ namespace features\console\commands\broken {
         private function brokenVhosts(): void
         {
             $this->registry->addResult(Formatter::placeLeft('VIRTUAL HOSTS', true));
-            $vhosts = MyVirtualHostBuilder::getAllBroken();
+            $vhosts = VirtualHostBuilder::getAll();
             $index = 1;
 
             foreach ($vhosts as $vhost) {
-                $message = ($index++) . '. ' . $vhost->metadata->hostName;
-                $this->registry->addResult(Formatter::formatSentence($message, 'Broken'));
+                if (!$vhost->getproject()->exists()) {
+                    $message = ($index++) . '. ' . $vhost->getName();
+                    $this->registry->addResult(Formatter::formatSentence($message, 'Broken'));
+                }
             }
-
             if ($index === 1) {
                 $this->registry->addResult('(Empty)');
             }

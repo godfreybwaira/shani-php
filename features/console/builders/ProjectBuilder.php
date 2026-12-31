@@ -12,6 +12,7 @@ namespace features\console\builders {
     use features\console\helpers\Formatter;
     use features\console\helpers\HostName;
     use features\console\helpers\ModuleName;
+    use features\console\printer\ConsoleIO;
     use features\storage\LocalStorage;
     use features\utils\Directory;
     use shani\launcher\Framework;
@@ -33,6 +34,7 @@ namespace features\console\builders {
             $this->hostName = HostName::create($hostName);
             $this->projectName = ModuleName::create($projectName)->directoryName;
             $this->location = Framework::DIR_APPS . DIRECTORY_SEPARATOR . $this->projectName;
+            /////////////////////////
             $this->vhost = new VirtualHostBuilder($this);
             $this->version = new ProjectVersionBuilder($this, self::DEFAULT_VERSION_NUMBER);
             $this->cgi = new CGIBuilder($this);
@@ -47,7 +49,7 @@ namespace features\console\builders {
                     return $project;
                 }
             }
-            throw new \InvalidArgumentException('Project "' . $projectName . '" has no host');
+            throw new \InvalidArgumentException('Project "' . $projectName . '" does not exists or has no host');
         }
 
         public static function getAll(): \Generator
@@ -69,6 +71,7 @@ namespace features\console\builders {
             $resultText = mkdir($this->location, LocalStorage::FILE_MODE, true) ? 'Success' : 'Failed';
             $intext = 'Creating project: ' . $this->projectName;
             $progressTracker(Formatter::formatSentence($intext, $resultText));
+            ///////////////////////
             $this->vhost->build($progressTracker);
             $this->version->build($progressTracker);
             $this->cgi->build($progressTracker);
@@ -99,6 +102,17 @@ namespace features\console\builders {
             return $this->vhost;
         }
 
+        public function hasVirtualHost(): bool
+        {
+            $hosts = VirtualHostBuilder::getAll();
+            foreach ($hosts as $host) {
+                if ($host->getProject()->getName() === $this->projectName) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         public function delete(\Closure $progressTracker): bool
         {
             $this->cgi->delete($progressTracker);
@@ -121,9 +135,16 @@ namespace features\console\builders {
 
         public function getVersions(): \Generator
         {
-            $versions = array_diff(scandir($this->location), ['.', '..', CGIBuilder::DEFAULT_NAME]);
-            foreach ($versions as $version) {
-                yield new ProjectVersionBuilder($this, $version);
+            $versions = $this->vhost->getConfigurations()->supportedVersions;
+            foreach ($versions as $number => $version) {
+                yield new ProjectVersionBuilder($this, $number);
+            }
+        }
+
+        public function locate(): void
+        {
+            if ($this->exists()) {
+                ConsoleIO::output($this->location);
             }
         }
     }

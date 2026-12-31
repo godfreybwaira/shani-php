@@ -13,7 +13,8 @@
 
 namespace features\console\commands\routes {
 
-    use features\console\builders\ModuleBuilder;
+    use features\console\builders\ProjectBuilder;
+    use features\console\builders\ProjectModuleBuilder;
     use features\console\builders\ProjectVersionBuilder;
     use features\console\CommandContract;
     use features\console\CommandRegistry;
@@ -73,11 +74,13 @@ namespace features\console\commands\routes {
          */
         public function execute(): void
         {
-            $this->registry->addResult(Formatter::formatSentence('#. ROUTE', 'REQUEST METHOD', separator: ' '));
+            $this->registry->addResult(Formatter::formatSentence('#. ROUTE', 'METHOD', ' '));
             if ($this->moduleName == null) {
                 $this->getAll();
             } else {
-                $module = ModuleBuilder::fromModuleName($this->moduleName, $this->projectName, $this->versionNumber);
+                $project = ProjectBuilder::fromName($this->projectName);
+                $version = new ProjectVersionBuilder($project, $this->versionNumber);
+                $module = new ProjectModuleBuilder($version, $this->moduleName);
                 $this->getOne($module);
             }
         }
@@ -85,21 +88,21 @@ namespace features\console\commands\routes {
         /**
          * Lists routes for a single module.
          *
-         * @param ModuleBuilder $module  The module to list routes for.
+         * @param ProjectModuleBuilder $module  The module to list routes for.
          * @param int           $counter The starting counter for numbering routes.
          *
          * @return int The updated counter after listing routes.
          *
          * @throws \InvalidArgumentException If no routes are found for the module.
          */
-        private function getOne(ModuleBuilder $module, int $counter = 1): int
+        private function getOne(ProjectModuleBuilder $module, int $counter = 1): int
         {
             $routes = $module->getRoutes();
             if (!$routes->valid()) {
-                throw new \InvalidArgumentException('No routes found for module "' . $module->moduleName->originalValue . '"');
+                throw new \InvalidArgumentException('No routes found for module "' . $module->getName() . '"');
             }
-            foreach ($routes as $name) {
-                $this->registry->addResult(($counter++) . '. ' . $name);
+            foreach ($routes as $name => $method) {
+                $this->registry->addResult(Formatter::formatSentence(($counter++) . '. ' . $name, $method));
             }
             return $counter;
         }
@@ -112,7 +115,8 @@ namespace features\console\commands\routes {
         private function getAll(): void
         {
             $counter = 1;
-            $version = ProjectVersionBuilder::fromProjectName($this->projectName, $this->versionNumber);
+            $project = ProjectBuilder::fromName($this->projectName);
+            $version = new ProjectVersionBuilder($project, $this->versionNumber);
             $modules = $version->getModules();
             foreach ($modules as $module) {
                 $counter = $this->getOne($module, $counter);
@@ -150,6 +154,9 @@ namespace features\console\commands\routes {
                 $this->moduleName = !empty($values[2]) ? ModuleName::create($values[2]) : null;
             }
             $parameters = $this->projectName . self::SEPARATOR . $this->versionNumber;
+            if ($this->moduleName === null) {
+                return $parameters;
+            }
             return $parameters . self::SEPARATOR . $this->moduleName->originalValue;
         }
     }

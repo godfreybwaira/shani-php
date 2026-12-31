@@ -18,7 +18,7 @@ namespace features\documentation\scanners {
     final class Endpoints implements \JsonSerializable
     {
 
-        public readonly string $target;
+        private readonly string $target;
         private readonly string $action;
         private readonly DigestedEndpoint $digestedPermission;
         private readonly ?string $details;
@@ -58,6 +58,11 @@ namespace features\documentation\scanners {
                 default => $verb
             };
             return ucwords($action . ' ' . ShaniUtils::splitByCase($moduleName) . $suffix);
+        }
+
+        public function getTarget(): string
+        {
+            return $this->target;
         }
 
         #[\Override]

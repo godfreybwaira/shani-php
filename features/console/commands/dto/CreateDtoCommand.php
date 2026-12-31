@@ -14,8 +14,9 @@
 namespace features\console\commands\dto {
 
     use features\console\builders\DtoBuilder;
-    use features\console\builders\EntityBuilder;
-    use features\console\builders\ModuleBuilder;
+    use features\console\builders\ProjectBuilder;
+    use features\console\builders\ProjectModuleBuilder;
+    use features\console\builders\ProjectVersionBuilder;
     use features\console\CommandContract;
     use features\console\CommandRegistry;
     use features\console\helpers\ModuleName;
@@ -81,8 +82,10 @@ namespace features\console\commands\dto {
          */
         public function execute(): void
         {
-            $module = ModuleBuilder::fromModuleName($this->moduleName, $this->projectName, $this->versionNumber);
-            $dto = new DtoBuilder(new EntityBuilder($module), $this->dtoName);
+            $project = ProjectBuilder::fromName($this->projectName);
+            $version = new ProjectVersionBuilder($project, $this->versionNumber);
+            $module = new ProjectModuleBuilder($version, $this->moduleName);
+            $dto = new DtoBuilder($module, $this->dtoName);
             $dto->build(fn($s) => $this->registry->addResult($s));
         }
 
@@ -125,7 +128,7 @@ namespace features\console\commands\dto {
                     $this->projectName = ResourceName::create($values[0])->shortName;
                     $this->versionNumber = ResourceName::create($values[1])->shortName;
                     $this->moduleName = ModuleName::create($values[2]);
-                    $this->dtoName = ModuleName::create($values[3])->className;
+                    $this->dtoName = ResourceName::create($values[3])->longName;
                 } else {
                     throw new \ArgumentCountError('At least one or four arguments are required.');
                 }

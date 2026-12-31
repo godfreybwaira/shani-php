@@ -51,6 +51,12 @@ namespace features\console\builders {
          * @return void
          */
         public function build(\Closure $progressTracker): void;
+
+        /**
+         * Locate a resource absolute path on disk
+         * @return void
+         */
+        public function locate(): void;
     }
 
 }

@@ -14,9 +14,12 @@
 namespace features\console\commands\controller {
 
     use features\console\builders\ControllerBuilder;
-    use features\console\builders\ModuleBuilder;
+    use features\console\builders\ProjectBuilder;
+    use features\console\builders\ProjectModuleBuilder;
+    use features\console\builders\ProjectVersionBuilder;
     use features\console\CommandContract;
     use features\console\CommandRegistry;
+    use features\console\helpers\ControllerName;
     use features\console\helpers\ModuleName;
     use features\console\helpers\ResourceName;
     use features\console\ResourceSelector;
@@ -77,9 +80,11 @@ namespace features\console\commands\controller {
          */
         public function execute(): void
         {
-            $module = ModuleBuilder::fromModuleName($this->moduleName, $this->projectName, $this->versionNumber);
-            $controller = new ControllerBuilder($module);
-            $controller->locate($this->controllerName);
+            $project = ProjectBuilder::fromName($this->projectName);
+            $version = new ProjectVersionBuilder($project, $this->versionNumber);
+            $module = new ProjectModuleBuilder($version, $this->moduleName);
+            $controller = new ControllerBuilder($module, ControllerName::create($this->controllerName)->requestMethod);
+            $controller->locate();
         }
 
         /**
@@ -112,7 +117,7 @@ namespace features\console\commands\controller {
                 $this->projectName = ResourceName::create($values[0])->shortName;
                 $this->versionNumber = ResourceName::create($values[1])->shortName;
                 $this->moduleName = ModuleName::create($values[2]);
-                $this->controllerName = ResourceName::create($values[3], '.php')->shortName;
+                $this->controllerName = ResourceName::create($values[3])->shortName;
             }
             $parameters = $this->projectName . self::SEPARATOR . $this->versionNumber;
             $parameters .= self::SEPARATOR . $this->moduleName->className;

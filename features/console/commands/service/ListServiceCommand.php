@@ -14,7 +14,9 @@
 
 namespace features\console\commands\service {
 
-    use features\console\builders\ModuleBuilder;
+    use features\console\builders\ProjectBuilder;
+    use features\console\builders\ProjectModuleBuilder;
+    use features\console\builders\ProjectVersionBuilder;
     use features\console\CommandContract;
     use features\console\CommandRegistry;
     use features\console\helpers\Formatter;
@@ -72,11 +74,16 @@ namespace features\console\commands\service {
          */
         public function execute(): void
         {
-            $module = ModuleBuilder::fromModuleName($this->moduleName, $this->projectName, $this->versionNumber);
+            $project = ProjectBuilder::fromName($this->projectName);
+            $version = new ProjectVersionBuilder($project, $this->versionNumber);
+            $module = new ProjectModuleBuilder($version, $this->moduleName);
             $services = $module->getServices();
+            $this->registry->addResult(Formatter::formatSentence('#. SERVICE', 'MODULE', ' '));
 
             foreach ($services as $key => $service) {
-                $this->registry->addResult(Formatter::formatSentence($key + 1, $service->serviceName));
+                $this->registry->addResult(
+                        Formatter::formatSentence(($key + 1) . '. ' . $service->getName(), $module->getName())
+                );
             }
         }
 

@@ -9,12 +9,13 @@
 
 namespace features\documentation\scanners {
 
+    use features\console\helpers\ControllerName;
     use features\documentation\Generator;
 
     final class Controllers implements \JsonSerializable
     {
 
-        public readonly string $requestMethod;
+        private readonly string $requestMethod;
         private readonly string $path, $name, $module;
         private readonly ?string $details;
         private array $endpoints = [];
@@ -22,10 +23,9 @@ namespace features\documentation\scanners {
         /**
          * Scan for controllers in a module
          * @param string $moduleName Module name
-         * @param string $requestNethod Request method
          * @param string $controllerPath Controller file path
          */
-        public function __construct(string $moduleName, string $requestNethod, string $controllerPath)
+        public function __construct(string $moduleName, string $controllerPath)
         {
             $class = str_replace('/', '\\', $controllerPath);
             $reflection = new \ReflectionClass(substr($class, 0, strpos($class, '.')));
@@ -33,7 +33,7 @@ namespace features\documentation\scanners {
             $this->name = $reflection->getShortName();
             $this->path = str_replace('\\', '.', $reflection->getNamespaceName());
 
-            $this->requestMethod = $requestNethod;
+            $this->requestMethod = ControllerName::create(basename($controllerPath, '.php'))->requestMethod;
             $comment = $reflection->getDocComment();
             $this->details = !empty($comment) ? Generator::cleanComment($comment) : null;
 
@@ -47,6 +47,11 @@ namespace features\documentation\scanners {
                     $this->endpoints[] = new Endpoints($this->requestMethod, $this->module, $method);
                 }
             }
+        }
+
+        public function getRequestMethod(): string
+        {
+            return $this->requestMethod;
         }
 
         public function getEndpoints(): array

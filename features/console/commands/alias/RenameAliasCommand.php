@@ -65,7 +65,7 @@ namespace features\console\commands\alias {
          */
         public function execute(): void
         {
-            $alias = AliasBuilder::fromAliasName($this->oldName);
+            $alias = AliasBuilder::fromName($this->oldName);
             $alias->rename($this->newName, fn($s) => $this->registry->addResult($s));
         }
 

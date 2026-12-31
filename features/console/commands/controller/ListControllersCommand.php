@@ -16,7 +16,9 @@
 
 namespace features\console\commands\controller {
 
-    use features\console\builders\ModuleBuilder;
+    use features\console\builders\ProjectBuilder;
+    use features\console\builders\ProjectModuleBuilder;
+    use features\console\builders\ProjectVersionBuilder;
     use features\console\CommandContract;
     use features\console\CommandRegistry;
     use features\console\helpers\Formatter;
@@ -75,10 +77,13 @@ namespace features\console\commands\controller {
          */
         public function execute(): void
         {
-            $module = ModuleBuilder::fromModuleName($this->moduleName, $this->projectName, $this->versionNumber);
+            $project = ProjectBuilder::fromName($this->projectName);
+            $version = new ProjectVersionBuilder($project, $this->versionNumber);
+            $module = new ProjectModuleBuilder($version, $this->moduleName);
             $controllers = $module->getControllers();
-            foreach ($controllers as $key => $controllerName) {
-                $outtext = Formatter::formatSentence($key + 1, $controllerName);
+            $this->registry->addResult(Formatter::formatSentence('#. CONTROLLER', 'METHOD', ' '));
+            foreach ($controllers as $key => $controller) {
+                $outtext = Formatter::formatSentence(($key + 1) . '. ' . $controller->getName(), strtoupper($controller->getRequestMethod()));
                 $this->registry->addResult($outtext);
             }
         }

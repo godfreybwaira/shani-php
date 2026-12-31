@@ -12,13 +12,14 @@ namespace features\console\builders {
     use features\console\CommandContract;
     use features\console\helpers\Formatter;
     use features\console\helpers\ResourceName;
+    use features\console\printer\ConsoleIO;
     use features\storage\LocalStorage;
-    use features\utils\Directory;
 
     final class ServiceBuilder implements LightBuilderInterface
     {
 
         public const DIR = '/logic/services';
+        public const SUFFIX = 'Service';
 
         private readonly string $namespace;
         private readonly string $location;
@@ -29,7 +30,7 @@ namespace features\console\builders {
         public function __construct(ProjectModuleBuilder $module, string $serviceName)
         {
             $this->module = $module;
-            $this->serviceName = ResourceName::create($serviceName, 'Service')->longName;
+            $this->serviceName = ResourceName::create($serviceName, self::SUFFIX)->longName;
             $this->namespace = str_replace('/', '\\', $module->getNamespace() . self::DIR);
             $this->directory = $module->getServiceDirectory();
             $this->location = $this->directory . DIRECTORY_SEPARATOR . $this->serviceName . '.php';
@@ -88,6 +89,13 @@ namespace features\console\builders {
         public function getProject(): ProjectBuilder
         {
             return $this->module->getProject();
+        }
+
+        public function locate(): void
+        {
+            if ($this->exists()) {
+                ConsoleIO::output($this->location);
+            }
         }
     }
 

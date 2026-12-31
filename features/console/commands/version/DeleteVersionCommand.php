@@ -14,6 +14,7 @@
 
 namespace features\console\commands\version {
 
+    use features\console\builders\ProjectBuilder;
     use features\console\builders\ProjectVersionBuilder;
     use features\console\CommandContract;
     use features\console\CommandRegistry;
@@ -67,11 +68,12 @@ namespace features\console\commands\version {
          */
         public function execute(): void
         {
-            $version = ProjectVersionBuilder::fromProjectName($this->projectName, $this->versionNumber);
+            $project = ProjectBuilder::fromName($this->projectName);
+            $version = new ProjectVersionBuilder($project, $this->versionNumber);
 
-            if ($version->vhost->hasVersion($version->versionNumber)) {
-                $message = 'Project version number "' . $version->versionNumber . '" is registered to a host "';
-                $message .= $version->vhost->metadata->hostName . '", so cannot be deleted. Please unregister it first.';
+            if ($project->getVirtualHost()->hasVersion($version->getName())) {
+                $message = 'Project version number "' . $version->getName() . '" is registered to a host "';
+                $message .= $project->getHostName() . '", so cannot be deleted. Please unregister it first.';
                 throw new \RuntimeException($message);
             }
 
