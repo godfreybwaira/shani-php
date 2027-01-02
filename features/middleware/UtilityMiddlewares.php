@@ -68,8 +68,8 @@ namespace features\middleware {
                 $app->response->header()->addOne(HttpHeader::CONTENT_TYPE, MediaType::fromExtension($ext));
                 return;
             }
-            $accepted = $app->request->header()->getOne(HttpHeader::ACCEPT, HttpHeader::CONTENT_TYPE);
-            if ($accepted === '*/*' || $accepted === null) {
+            $accepted = $app->request->header()->getOne(HttpHeader::ACCEPT, MediaType::TEXT_HTML);
+            if ($accepted === '*/*') {
                 $accepted = MediaType::TEXT_HTML;
             }
             $app->response->header()->addOne(HttpHeader::CONTENT_TYPE, MediaType::parse($accepted)[0]);

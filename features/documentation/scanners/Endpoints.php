@@ -34,17 +34,15 @@ namespace features\documentation\scanners {
             $comment = $method->getDocComment();
             $this->action = $method->getShortName();
             $this->details = !empty($comment) ? Generator::cleanComment($comment) : self::endpint2sentence($reqMethod, $moduleName, $this->action);
-            $this->digestedPermission = self::digest($reqMethod, RequestRoute::fromValues($reqMethod, $moduleName, $this->action));
+            $this->digestedPermission = self::digest(RequestRoute::fromValues($reqMethod, $moduleName, $this->action));
             $suffix = $this->action === Framework::HOME_FUNCTION ? null : '/{param}/' . ShaniUtils::camelCase2kebab($this->action);
             $this->target = strtolower('/' . $moduleName . $suffix);
         }
 
-        public static function digest(string $requestMethod, RequestRoute $route): DigestedEndpoint
+        public static function digest(RequestRoute $route): DigestedEndpoint
         {
-            $callback = $route->action === Framework::HOME_FUNCTION ? null : '.' . $route->action;
-            $endpoint = strtolower($requestMethod . '.' . $route->module . $callback);
-            $digestion = substr(hash('sha256', $endpoint), offset: strlen($requestMethod), length: Framework::PERMISSION_CODE_LENGTH);
-            return new DigestedEndpoint($digestion, $endpoint);
+            $digestion = substr(hash('sha256', $route->dotPath), 0, Framework::PERMISSION_CODE_LENGTH);
+            return new DigestedEndpoint($digestion, $route->dotPath);
         }
 
         public static function endpint2sentence(string $requestMethod, string $moduleName, string $functionName): string
@@ -71,7 +69,8 @@ namespace features\documentation\scanners {
             return [
                 'details' => $this->details,
                 'target' => $this->target,
-                'permission' => $this->digestedPermission
+                'permission' => $this->digestedPermission->hash,
+                'path' => $this->digestedPermission->path
             ];
         }
     }

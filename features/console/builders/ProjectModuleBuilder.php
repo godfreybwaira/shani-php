@@ -96,7 +96,7 @@ namespace features\console\builders {
             foreach ($classLists as $controller) {
                 $endpoints = $controller->getEndpoints();
                 foreach ($endpoints as $endpoint) {
-                    yield $host . $endpoint->getTarget() => strtoupper($controller->getRequestMethod());
+                    yield $host . $endpoint->getTarget() => $controller->getRequestMethod();
                 }
             }
         }

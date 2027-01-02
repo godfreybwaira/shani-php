@@ -139,20 +139,16 @@ namespace features\authentication {
 
         /**
          * Check whether a user is granted access to a resource. If not parameter
-         * given, it assume the parameters from current request i.e Request method
-         * and/or Request route
-         * @param string $method Request method.
+         * given, it assume the parameters from current request.
          * @param RequestRoute $route Request route object
          * @return bool True if a user is granted access, false otherwise.
          */
-        public function accessGranted(string $method = null, RequestRoute $route = null): bool
+        public function accessGranted(RequestRoute $route = null): bool
         {
             $permissions = $this->getUserDetails()?->permissions;
             if (!empty($permissions)) {
-                $reqMethod = $method ?? $this->app->request->method;
-                $reqRoute = $route ?? $this->app->request->route();
-                $digestion = Endpoints::digest($reqMethod !== 'head' ? $reqMethod : 'get', $reqRoute);
-                return str_contains($permissions, $digestion->hash); //preg_match('\b' . $target . '\b', $permissions) === 1;
+                $digestion = Endpoints::digest($route ?? $this->app->request->route());
+                return str_contains($permissions, $digestion->hash); //preg_match('\b' . $digestion->hash . '\b', $permissions) === 1;
             }
             return false;
         }

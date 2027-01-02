@@ -16,7 +16,7 @@ namespace features\documentation\scanners {
     {
 
         private readonly string $requestMethod;
-        private readonly string $path, $name, $module;
+        private readonly string $name, $module;
         private readonly ?string $details;
         private array $endpoints = [];
 
@@ -31,9 +31,8 @@ namespace features\documentation\scanners {
             $reflection = new \ReflectionClass(substr($class, 0, strpos($class, '.')));
             $this->module = $moduleName;
             $this->name = $reflection->getShortName();
-            $this->path = str_replace('\\', '.', $reflection->getNamespaceName());
 
-            $this->requestMethod = ControllerName::create(basename($controllerPath, '.php'))->requestMethod;
+            $this->requestMethod = strtoupper(ControllerName::create(basename($controllerPath, '.php'))->requestMethod);
             $comment = $reflection->getDocComment();
             $this->details = !empty($comment) ? Generator::cleanComment($comment) : null;
 
@@ -64,7 +63,6 @@ namespace features\documentation\scanners {
         {
             return [
                 'details' => $this->details,
-                'path' => $this->path,
                 'name' => $this->name,
                 'method' => $this->requestMethod,
                 'endpoints' => $this->endpoints

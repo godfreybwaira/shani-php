@@ -44,16 +44,23 @@ namespace shani\http {
          * @var string|null
          */
         public readonly ?string $extension;
-        public readonly string $path;
+
+        /**
+         * Unique dot separated path to a requested controller and method.
+         * Example <code>get.users.profile</code> i.e <code>method.module.action</code>
+         * @var string
+         */
+        public readonly string $dotPath;
 
         private function __construct(string $method, string $module, ?string $action, array $params = [], ?string $extension = null)
         {
             $this->params = $params;
             $this->extension = $extension;
             $this->module = str_replace('-', '_', $module);
+            $reqMethod = strtolower($method !== 'head' ? $method : 'get');
             $this->action = ShaniUtils::kebab2camelCase($action ?? Framework::HOME_FUNCTION);
-            $this->controller = ShaniUtils::kebab2PascalCase(($method !== 'head' ? $method : 'get') . '-' . $module);
-            $this->path = $this->module . ($action !== null ? '.' . $action : null);
+            $this->controller = ShaniUtils::kebab2PascalCase($reqMethod . '-' . $module);
+            $this->dotPath = $reqMethod . '.' . $this->module . ($action !== null ? '.' . $action : null);
         }
 
         /**

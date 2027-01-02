@@ -49,9 +49,7 @@ namespace features\documentation {
         #[\Override]
         public function jsonSerialize(): array
         {
-            return [
-                'modules' => $this->modules
-            ];
+            return $this->modules;
         }
     }
 

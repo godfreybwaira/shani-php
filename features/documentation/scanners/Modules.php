@@ -12,7 +12,7 @@ namespace features\documentation\scanners {
     final class Modules implements \JsonSerializable
     {
 
-        private array $classList = [];
+        private array $controllers = [];
         private readonly string $moduleName;
 
         /**
@@ -25,13 +25,13 @@ namespace features\documentation\scanners {
             $this->moduleName = $moduleName;
             $controllers = glob($controllerPath . DIRECTORY_SEPARATOR . '*.php');
             foreach ($controllers as $file) {
-                $this->classList[] = new Controllers($this->moduleName, substr($file, strlen(SHANI_SERVER_ROOT)));
+                $this->controllers[] = new Controllers($this->moduleName, substr($file, strlen(SHANI_SERVER_ROOT)));
             }
         }
 
         public function getClassList(): array
         {
-            return $this->classList;
+            return $this->controllers;
         }
 
         public static function scan(string $modulesRootPath, array $exclusion = []): array
@@ -51,8 +51,8 @@ namespace features\documentation\scanners {
         public function jsonSerialize(): array
         {
             return [
-                'name' => $this->moduleName,
-                'classlist' => $this->classList
+                'moduleName' => $this->moduleName,
+                'controllers' => $this->controllers
             ];
         }
     }

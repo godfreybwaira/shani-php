@@ -16,17 +16,12 @@ namespace shani\config {
      * Defines default directory path configurations for an application.
      *
      * This class centralizes configuration of important application paths,
-     * including root, modules, controllers, views, language files, and storage.
-     * It ensures consistent directory structure and provides sensible defaults
-     * for storage locations.
+     * including root and storage. It ensures consistent directory structure and
+     * provides sensible defaults for storage locations.
      *
      * Key features:
      * - Root directory of the application
      * - Default home path for requests to '/'
-     * - Controllers directory (for HTTP method-based controllers)
-     * - Modules directory
-     * - Views directory
-     * - Languages directory
      * - Storage directories (general, protected, public)
      *
      */
@@ -68,30 +63,6 @@ namespace shani\config {
          *
          * @param string $homePath
          *     Default URI path to a home page if '/' is requested.
-         *
-         * @param string $controllers
-         *     Directory for controllers inside modules. Defaults to '/logic/controllers'.
-         *
-         * @param string $services
-         *     Directory for services inside modules. Defaults to '/logic/services'.
-         *
-         * @param string $dto
-         *     Directory for DTO inside modules. Defaults to '/data/dto'.
-         *
-         * @param string $entities
-         *     Directory for entities (models) inside modules. Defaults to '/data/entities'.
-         *
-         * @param string $values
-         *     Directory for Value objects inside modules. Defaults to '/data/values'.
-         *
-         * @param string $modules
-         *     Directory for application modules. Defaults to '/modules'.
-         *
-         * @param string $views
-         *     Directory for views. Defaults to '/presentation/views'.
-         *
-         * @param string $languages
-         *     Directory for language files. Defaults to '/presentation/lang'.
          */
         public function __construct(VirtualHostMapper $mapper, string $versionNumber, string $homePath)
         {

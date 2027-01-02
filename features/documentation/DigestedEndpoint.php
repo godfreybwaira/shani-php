@@ -13,12 +13,12 @@ namespace features\documentation {
     {
 
         public readonly string $hash;
-        public readonly string $endpoint;
+        public readonly string $path;
 
         public function __construct(string $hash, string $endpoint)
         {
             $this->hash = $hash;
-            $this->endpoint = $endpoint;
+            $this->path = $endpoint;
         }
     }
 
